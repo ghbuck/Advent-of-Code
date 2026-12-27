@@ -140,3 +140,50 @@ that that algorithm didn't do multiples of an item and so I was missing presses.
 Part 2 required not caring about the number of presses, but just keeping the result under 5 digits.
 So instead of using a step count as the validator, we use a comparator function. QED.
 
+### [Day 6: Obscured Airfield](https://adventofcode.com/2026/day/6)
+
+I'm pretty proud of this one. It came together pretty quickly and I think really efficiently.
+
+#### $\textsf{\color{red}{Part 1:}}$
+
+The algorithm I used for part 1 was to parse the input into a map of nodes and their connections and
+then instead of trying to layout the entire grid, I traversed one edge to the midpoint (plus one)
+and then from the mid-edge, walk to the middle of the grid using the same plus one logic.
+
+What the plus one allowed me to do is create a tunnel of unseen nodes from the mid-edge to midpoint.
+Because we don't have any direction information given and I didn't want to spend the cycles finding it
+this was the fastest way I could think of.
+
+#### $\textsf{\color{green}{Part 2:}}$
+
+Whelp, we do need to layout the entire graph…
+
+I decided the fastest way to do it would be to lay out the grid arbitrarily and then figure out what
+transforms I needed to apply to get the answer.
+
+The quickest way to do this, since we don't have any direction information is to use corner/edge state
+for the first and last rows and then in the middle, to reference the next column of the previous row
+to see which unseen neighbor of the current node is also a neighbor of the upper right node.
+
+During this process I capture the laid out coordinates of the three anchor nodes and the target node
+for the answer.
+
+Then I can use…
+
+Vectors (hanks day 3…)
+
+to compare the orientation of the grid I laid out and that of the puzzle input.
+
+There was a little part of me that hoped I had laid it out correctly on the first go, but why would
+it be that easy? So, we create a list of possible transforms (rotations and then reflections of those
+rotations) and then try each one on the found coordinates, creating vectors of the transformed
+coordinates, and seeing if they match the expected vectors. When they do we then apply that transform
+to all four coordinates (anchors and target).
+
+We now have oriented the target without processing the whole grid, but (from the example) we might
+need to offset the found coordinates to place the found coordinates at the same location as the
+puzzle input.
+
+This is pretty simple, and we don't need to do all four coordinates. We just find the offset between
+point 1 in both lists and then apply that offset to the target. Done.
+
