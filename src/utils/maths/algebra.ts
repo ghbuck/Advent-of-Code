@@ -1,29 +1,22 @@
-/** Heap's Algorithm */
-export const makePermutations = <T>(arr: T[], k?: number): T[][] => {
+/** `includeShorter` adds every length from 1 to `k - 1` */
+export const makePermutations = <T>(arr: T[], k = arr.length, includeShorter = false): T[][] => {
   const result: T[][] = []
+  const used = arr.map(() => false)
+  const current: T[] = []
 
-  function generate(n: number, array: T[]): void {
-    if (n === 1) {
-      if (k === undefined || array.length >= k) {
-        result.push(array.slice(0, k)) // Only take the first `k` elements
-      }
-      return
-    }
-
-    for (let i = 0; i < n; i++) {
-      generate(n - 1, array)
-
-      if (n % 2 === 0) {
-        // If n is even, swap the ith and (n-1)th elements
-        ;[array[i], array[n - 1]] = [array[n - 1], array[i]]
-      } else {
-        // If n is odd, swap the 0th and (n-1)th elements
-        ;[array[0], array[n - 1]] = [array[n - 1], array[0]]
-      }
+  function backtrack(): void {
+    for (let i = 0; i < arr.length && current.length < k; i++) {
+      if (used[i]) continue
+      used[i] = true
+      current.push(arr[i])
+      if (includeShorter || current.length === k) result.push([...current])
+      backtrack()
+      current.pop()
+      used[i] = false
     }
   }
 
-  generate(arr.length, arr)
+  backtrack()
   return result
 }
 

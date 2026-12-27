@@ -1,3 +1,4 @@
+import { bfs } from '@utils/algorithms/index.js'
 import { RunParams, Solution } from '@utils/dataTypes/index.js'
 import { getInput } from '@utils/files/index.js'
 import { Queue } from '@utils/models/Queue.js'
@@ -12,11 +13,6 @@ interface Machine {
   lights: boolean[]
   buttonMasks: number[]
   joltages: number[]
-}
-
-interface LightNode {
-  state: number
-  pushes: number
 }
 
 //===== Helpers =====//
@@ -122,40 +118,14 @@ const parseInput = (input: string): Machine[] => {
 
 //===== BFS functions =====//
 
-const runBFSForLights = (machine: Machine): number => {
-  const start = 0
-  const goal = boolsToInt(machine.lights)
+const runBFSForLights = ({ lights, buttonMasks }: Machine): number => {
+  const goal = boolsToInt(lights)
 
-  const seenStates = new Set<number>()
-  const queue = new Queue<LightNode>()
-
-  queue.enqueue({ state: start, pushes: 0 })
-
-  while (!queue.isEmpty()) {
-    const current = queue.dequeue()
-    if (current === undefined) continue
-
-    // Try pushing each button
-    for (const buttonMask of machine.buttonMasks) {
-      const newPush: LightNode = {
-        state: current.state ^ buttonMask,
-        pushes: current.pushes + 1,
-      }
-
-      if (newPush.state === goal) {
-        // Found the solution
-        return newPush.pushes
-      }
-
-      if (!seenStates.has(newPush.state)) {
-        seenStates.add(newPush.state)
-        queue.enqueue(newPush)
-      }
-    }
-  }
-
-  // No solution found
-  return -1
+  return bfs({
+    start: 0,
+    getNeighbors: (state) => buttonMasks.map((buttonMask) => state ^ buttonMask),
+    isGoal: (state) => state === goal,
+  })
 }
 
 //===== Answer functions =====//

@@ -122,3 +122,21 @@ Finally done. It shouldn't have been so hard.
 After the embarassment of part 1, part 2 fell into place in moments. Just flatten the input and do
 it again.
 
+### [Day 5: Rhythmic Factory](https://adventofcode.com/2026/day/5)
+
+Today was fun. I got to implement a couple new algorithms, `statesAfter()` and `reachable()`.
+
+#### $\textsf{\color{red}{Part 1:}}$
+
+Gotta start by creating the array of mutating functions. That's not too hard, just pay attention to
+parsing the narrative into math operations.
+
+Initially I thought of using my `makePermutations()`, but realized (after not getting the right answer)
+that that algorithm didn't do multiples of an item and so I was missing presses. So I added
+`statesAfter()` to try every button every time. Bingo.
+
+#### $\textsf{\color{green}{Part 2:}}$
+
+Part 2 required not caring about the number of presses, but just keeping the result under 5 digits.
+So instead of using a step count as the validator, we use a comparator function. QED.
+
