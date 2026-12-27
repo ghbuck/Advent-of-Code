@@ -1,3 +1,4 @@
+import { isRepeatingPattern, isSimpleRepeatingPattern } from '@utils/algorithms/index.js'
 import { RunParams, Solution } from '@utils/dataTypes/index.js'
 import { getInput } from '@utils/files/index.js'
 import { printAnswers } from '@utils/printing/index.js'
@@ -5,29 +6,6 @@ import { printAnswers } from '@utils/printing/index.js'
 const parseInput = (input: string): number[][] => {
   const baseArray = input.split(/\s*,\s*/).map((line: string) => line.split('-').map((item) => Number(item)))
   return baseArray
-}
-
-const isSimpleRepeatingPattern = (idString: string, numRepeats: number): boolean => {
-  const partialLength = Math.floor(idString.length / numRepeats)
-
-  return idString.slice(0, partialLength).repeat(numRepeats) === idString
-}
-
-const isRepeatingPattern = (idString: string): boolean => {
-  const length = idString.length
-  const halfLength = Math.floor(length / 2)
-
-  // Iterate from halfLength down to 1 to find any repeating pattern
-  for (let sliceLength = halfLength; sliceLength >= 1; sliceLength--) {
-    const numRepeats = length / sliceLength
-
-    // Only consider if the string can be evenly divided
-    if (numRepeats % 1 === 0 && isSimpleRepeatingPattern(idString, numRepeats)) {
-      return true
-    }
-  }
-
-  return false
 }
 
 const collectAndSumInvalidIds = (input: number[][], part: 1 | 2): number => {

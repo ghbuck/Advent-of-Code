@@ -29,18 +29,22 @@ export const setLastRequestTimestamp = (timestamp: number) => {
   writeFileSync(lastRequestTimestampPath, `${timestamp}`)
 }
 
+/**
+ * Leaving the logic for non-traditional last day numbers commented out for now.
+ * Unless things change in the future, all new years from 2025 onward will have 12 days.
+ */
 export const getLastDayNum = (year: number): number => {
-  const lastDayInfoFile = readFileSync(resolve('.', 'nonTraditionalLastDayNums.csv')).toString()
-  const lines = lastDayInfoFile.trim().split('\n').slice(1) // Skip header
+  // const lastDayInfoFile = readFileSync(resolve('.', 'nonTraditionalLastDayNums.csv')).toString()
+  // const lines = lastDayInfoFile.trim().split('\n').slice(1) // Skip header
 
-  for (const line of lines) {
-    const [fileYear, lastDayNum] = line.split(',')
-    if (Number(fileYear) === year) {
-      return Number(lastDayNum)
-    }
-  }
+  // for (const line of lines) {
+  //   const [fileYear, lastDayNum] = line.split(',')
+  //   if (Number(fileYear) === year) {
+  //     return Number(lastDayNum)
+  //   }
+  // }
 
-  return 25
+  return year >= 2025 ? 12 : 25
 }
 
 export const createNewDay = async (params: RunParams) => {
