@@ -187,3 +187,52 @@ puzzle input.
 This is pretty simple, and we don't need to do all four coordinates. We just find the offset between
 point 1 in both lists and then apply that offset to the target. Done.
 
+### [Day 7: Lava Flows](https://adventofcode.com/2026/day/7)
+
+This one looked like a simple "follow the directions" problem. It was not.
+
+#### $\textsf{\color{red}{Part 1:}}$
+
+I parsed each line into a node with its own `getLocation()` function. A node defined with `at` just
+returns its coordinates, while `from` and `between` ask their relatives for their locations first and
+then do the math, caching the result on the way back up.
+
+So all I had to do was ask `SHOVEL` where it was and let it walk the chain. Some nodes were defined
+twice, so I had the second definition fall back to the first. Done.
+
+#### $\textsf{\color{green}{Part 2:}}$
+
+You tricky bastard… missing nodes and duplicated nodes…
+
+Asking `X` where it is goes straight into a loop. It needs a node that is never defined, which can only
+be found from a node that needs that missing one.
+
+My first thought was to leapfrog the missing node. If two vectors point from the same unknown location,
+you can subtract them and get from one known point to the other. That works, but only if I hardcode the
+exact nodes involved, which felt like cheating.
+
+So then I made every relationship work in both directions and looped until nothing changed. That left
+me with 375 unlocated nodes. Splitting `x` and `y` apart didn't save me either. The problem is that
+many of these nodes depend on each other, so there is never a single line with only one unknown.
+
+The answer is to solve them all together. This is a system of linear equations and we need Gaussian
+elimination.
+
+I did get some help from Claude again, talking through the math and reviewing my code, but it didn't
+write any of it. I could have done the substitution on paper without thinking about it, but getting
+that into code took me a while.
+
+Every line becomes an equation of the form `0 = terms + value`, where the node being defined gets a
+coefficient of `-1`. For example, `M is between A and B` becomes `{ M: -1, A: 0.5, B: 0.5 }`. And
+watch out for `between VC and VC`, where the two halves need to add up to `1`.
+
+Then, one pass through the equations:
+
+1. Substitute in any node I've already stored.
+2. If there are no terms left, the equation told me nothing new, so skip it.
+3. Pick a remaining term as the pivot and solve for it.
+4. Store it, and then substitute it back into everything else I've stored.
+
+A stored node starts as a formula in terms of other nodes, and as more equations come in the terms
+disappear. When there are none left, the `value` is the coordinate. The duplicated and missing nodes,
+which were the whole problem before, need no special handling at all. They're just more equations.
