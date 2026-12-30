@@ -236,3 +236,27 @@ Then, one pass through the equations:
 A stored node starts as a formula in terms of other nodes, and as more equations come in the terms
 disappear. When there are none left, the `value` is the coordinate. The duplicated and missing nodes,
 which were the whole problem before, need no special handling at all. They're just more equations.
+
+### [Day 8: Word Pass](https://adventofcode.com/2026/day/8)
+
+Ah yes, another day where part 1 was simple and I got it in a matter of minutes, and part 2
+consisted of learning new things about math…
+
+#### $\textsf{\color{red}{Part 1:}}$
+
+Yeah, just a simple for-loop, string slice, reverse, append. Easy-peasy…
+
+#### $\textsf{\color{green}{Part 2:}}$
+
+Triangular numbers?
+
+I had never heard of such a thing. Yet, while trying to figure out an algorithm to solve part 2
+(add 100000000000000? yeah, no brute forcing that. It would make us iterate >14m times) I
+happened to close out a tab and saw a friend's write up (I like seeing how others solve things
+after I get them) with a pyramid shape.
+
+I'm not too proud to say, that got me searching up "pyramid algorithm", "triangle problems".
+And then I see "triangular numbers". Oof… My last math class was a long time ago. AoC always
+reminds me that I work in data and enterprise technology, not hard maths.
+
+So, I learn just enough of the equations to figure it out. Solves both parts in under 1ms. Nice!
