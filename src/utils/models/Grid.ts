@@ -8,7 +8,7 @@ export interface IGrid<T> {
   input: string
   splitter1: string
   splitter2: string
-  typeConstructor: () => T
+  typeConstructor: (value: unknown) => T
 }
 
 export interface DrawGridParams<T> {
@@ -38,14 +38,30 @@ export type ShiftDirection = NeighborLocation
 interface Cell<T> {
   items: T[]
   point: Point
-  neighbors: NeighborhoodMap
 }
 
-interface SideInfo<T> {
-  cell: Cell<T>
-  cellKey: number
-  direction: NeighborLocation
-  counted: boolean
+const edgeDirections: NeighborLocation[] = ['above', 'right', 'below', 'left']
+
+const corners: [NeighborLocation, NeighborLocation, NeighborLocation][] = [
+  ['above', 'right', 'aboveRight'],
+  ['below', 'right', 'belowRight'],
+  ['below', 'left', 'belowLeft'],
+  ['above', 'left', 'aboveLeft'],
+]
+
+/** Sum of the absolute differences between every pair of values */
+const sumOfPairwiseDistances = (values: number[]): number => {
+  let total = 0
+  let precedingSum = 0
+
+  values
+    .sort((a, b) => a - b)
+    .forEach((value: number, index: number) => {
+      total += value * index - precedingSum
+      precedingSum += value
+    })
+
+  return total
 }
 
 export class Grid<T> {
@@ -90,7 +106,6 @@ export class Grid<T> {
             x: colIndex,
             y: rowIndex,
           },
-          neighbors: new Map<NeighborLocation, number>(),
         })
       }
     }
@@ -127,14 +142,14 @@ export class Grid<T> {
    * @returns the column map for the requested row
    */
   getRow(rowNum: number): T[][] {
-    const colCount = this.#bounds.getMaxX() + 1
+    const colCount = this.getColumnCount()
     const row: T[][] = Array<T[]>(colCount)
 
-    if (rowNum > 0 && rowNum <= this.#bounds.getMaxY() + 1) {
-      for (const [key, value] of this.#cells) {
-        const comparator = key / colCount
-        if (comparator > rowNum - 1 && comparator <= rowNum) {
-          row[value.point.x] = value.items
+    if (rowNum > 0 && rowNum <= this.getRowCount()) {
+      for (let colIndex = 0; colIndex < colCount; ++colIndex) {
+        const cell = this.#cells.get((rowNum - 1) * colCount + colIndex + 1)
+        if (cell !== undefined) {
+          row[colIndex] = cell.items
         }
       }
     }
@@ -164,22 +179,11 @@ export class Grid<T> {
       y: this.#bounds.getMaxY() + 1,
     })
 
-    let counter = this.#cells.size
-    for (let colIndex = 0; colIndex <= this.#bounds.getMaxX(); ++colIndex) {
-      const key = counter++
-      const item = items?.[colIndex]
-
-      if (item !== undefined) {
-        this.#cells.set(key, {
-          items: [item],
-          point: {
-            x: colIndex,
-            y: this.#bounds.getMaxY(),
-          },
-          neighbors: new Map<NeighborLocation, number>(),
-        })
-      }
-    }
+    const rowIndex = this.#bounds.getMaxY()
+    items?.forEach((item: T, colIndex: number) => {
+      const point = { x: colIndex, y: rowIndex }
+      this.#cells.set(rowIndex * this.getColumnCount() + colIndex + 1, { items: [item], point })
+    })
   }
 
   //#endregion
@@ -194,15 +198,12 @@ export class Grid<T> {
   getColumn(colNum: number): T[][] {
     const col: T[][] = []
 
-    const colCount = this.#bounds.getMaxX() + 1
+    const colCount = this.getColumnCount()
     if (colNum > 0 && colNum <= colCount) {
-      const checkValue = colNum === colCount ? 0 : colNum / colCount
-
-      for (const [key, value] of this.#cells) {
-        const calcValue = key / colCount - Math.floor(key / colCount)
-
-        if (calcValue.toFixed(10) === checkValue.toFixed(10)) {
-          col.push(value.items)
+      for (let rowIndex = 0; rowIndex < this.getRowCount(); ++rowIndex) {
+        const cell = this.#cells.get(rowIndex * colCount + colNum)
+        if (cell !== undefined) {
+          col.push(cell.items)
         }
       }
     }
@@ -230,10 +231,24 @@ export class Grid<T> {
 
   //#region Cell methods
 
+  /** @returns the cell key for an in-bounds point, whether or not a cell is stored there */
+  #keyOf({ x, y }: Point): number | undefined {
+    return this.#bounds.isInside({ x, y }) ? y * this.getColumnCount() + x + 1 : undefined
+  }
+
+  #pointOf(cellKey: number): Point {
+    const index = cellKey - 1
+    return { x: index % this.getColumnCount(), y: Math.floor(index / this.getColumnCount()) }
+  }
+
+  #getCell(point: Point): Cell<T> | undefined {
+    const cellKey = this.#keyOf(point)
+    return cellKey === undefined ? undefined : this.#cells.get(cellKey)
+  }
+
   getCellKey(point: Point): number | undefined {
-    return [...this.#cells.entries()]
-      .filter((entry: [number, Cell<T>]) => entry[1].point.x === point.x && entry[1].point.y === point.y)
-      .map((entry: [number, Cell<T>]) => entry[0])[0]
+    const cellKey = this.#keyOf(point)
+    return cellKey !== undefined && this.#cells.has(cellKey) ? cellKey : undefined
   }
 
   /**
@@ -242,16 +257,28 @@ export class Grid<T> {
    * @returns {T[]} the items array, if it exists, otherwise `undefined`
    */
   getCellItems(point: Point): T[] | undefined {
-    return [...this.#cells.values()]
-      .filter((cell: Cell<T>) => cell.point.x === point.x && cell.point.y === point.y)
-      .map((cell: Cell<T>) => cell.items)[0]
+    return this.#getCell(point)?.items
   }
 
-  getCellItemsByKey(cellKey: number): T[] | undefined {
-    return [...this.#cells.entries()]
-      .filter((entry: [number, Cell<T>]) => entry[0] === cellKey)
-      .map((entry: [number, Cell<T>]) => entry[1].items)
-      .flat()
+  /** @returns a copy of the cell's items, empty if there is no such cell */
+  getCellItemsByKey(cellKey: number): T[] {
+    return this.#cells.get(cellKey)?.items.slice() ?? []
+  }
+
+  /**
+   * Yields stored cells in row-major order.
+   */
+  *cells(): Generator<{ key: number; point: Point; items: T[] }> {
+    for (let row = 0; row < this.getRowCount(); ++row) {
+      for (let col = 0; col < this.getColumnCount(); ++col) {
+        const point = { x: col, y: row }
+        const key = this.getCellKey(point)
+        const cell = key === undefined ? undefined : this.#cells.get(key)
+        if (key !== undefined && cell !== undefined) {
+          yield { key, point, items: cell.items }
+        }
+      }
+    }
   }
 
   /**
@@ -288,12 +315,23 @@ export class Grid<T> {
    * @throws {Error} if the new item would be placed out of bounds
    */
   putItem(item: T, location: Point | number) {
-    let cellNum = 0
-    let cellPoint: Point = { x: 0, y: 0 }
+    const existingItems = typeof location === 'number' ? this.#cells.get(location)?.items : this.#getCell(location)?.items
+
+    this.replaceItems([item, ...(existingItems ?? [])], location)
+  }
+
+  /**
+   * Sets the cell's contents, discarding any items already there.
+   *
+   * @param {T | T[]} items - an array is treated as the list of items, not as a single item
+   * @param {Point | number} location - the desired coordinates or cell key
+   * @throws {Error} if a point is out of bounds
+   */
+  replaceItems(items: T | T[], location: Point | number) {
+    let cellNum: number
 
     if (typeof location === 'number') {
       cellNum = location
-      cellPoint = this.#cells.get(cellNum)?.point ?? { x: 0, y: 0 }
     } else {
       if (!this.#bounds.isInside(location)) {
         throw new Error(
@@ -302,20 +340,11 @@ export class Grid<T> {
       }
 
       cellNum = this.getColumnCount() * location.y + location.x + 1
-      cellPoint = location
-    }
-
-    let items: T[] = [item]
-
-    const exitingCell = this.#cells.get(cellNum)
-    if (exitingCell !== undefined) {
-      items = [...items, ...exitingCell.items]
     }
 
     this.#cells.set(cellNum, {
-      items,
-      point: cellPoint,
-      neighbors: new Map<NeighborLocation, number | undefined>(),
+      items: Array.isArray(items) ? [...items] : [items],
+      point: typeof location === 'number' ? (this.#cells.get(cellNum)?.point ?? this.#pointOf(cellNum)) : location,
     })
   }
 
@@ -323,19 +352,10 @@ export class Grid<T> {
    *
    */
   deleteItem(item: T, location: Point | number) {
-    let cellNum = 0
-    if (typeof location === 'number') {
-      cellNum = location
-    } else {
-      cellNum = [...this.#cells.entries()]
-        .filter((entry: [number, Cell<T>]) => entry[1].point.x === location.x && entry[1].point.y === location.y)
-        .map((entry: [number, Cell<T>]) => entry[0])[0]
-    }
-
-    const cell = this.#cells.get(cellNum)
+    const cell = typeof location === 'number' ? this.#cells.get(location) : this.#getCell(location)
 
     if (cell !== undefined) {
-      const itemIndex = cell.items.findIndex((cellItem: T) => cellItem === item)
+      const itemIndex = cell.items.indexOf(item)
       if (itemIndex !== -1) {
         cell.items.splice(itemIndex, 1)
       }
@@ -346,17 +366,11 @@ export class Grid<T> {
    *
    */
   deleteItems(point: Point) {
-    const cellNum = [...this.#cells.entries()]
-      .filter((entry: [number, Cell<T>]) => entry[1].point.x === point.x && entry[1].point.y === point.y)
-      .map((entry: [number, Cell<T>]) => entry[0])[0]
-    this.#cells.delete(cellNum)
+    const cellKey = this.#keyOf(point)
+    if (cellKey !== undefined) {
+      this.#cells.delete(cellKey)
+    }
   }
-
-  // shiftItemsByCellKey(startKey: number, numCells: number, deltaValue: number, shiftValue: number) {
-  //   const endKey = startKey + (numCells * deltaValue)
-  //   const cells: [number, Cell<T>] = [...this.#cells.entries()].slice(Math.m)
-
-  // }
 
   //#endregion
 
@@ -403,7 +417,7 @@ export class Grid<T> {
         }
       }
     }
-    if (belowKey <= this.#cells.size) {
+    if (belowKey <= colCount * this.getRowCount()) {
       neighborhoodMap.set('below', belowKey)
 
       if (withDiagonals) {
@@ -425,159 +439,63 @@ export class Grid<T> {
       neighborhoodMap.set('right', rightKey)
     }
 
-    const cell = this.#cells.get(cellKey)
-    if (cell !== undefined) {
-      cell.neighbors = neighborhoodMap
-    }
-
     return neighborhoodMap
   }
 
   /**
-   *
-   * @param {number} cell - the home cell
-   * @param {NeighborhoodMap} neighborhoodMap - the map of its neighbors
-   * @returns {NeighborhoodMap} a filtered copy of `neighborhoodMap`
+   * Claims every cell in `unclaimed` that is connected to `startKey`, removing each from `unclaimed`
    */
-  #filterTheNeighborhood(cell: Cell<T>, neighborhoodMap: NeighborhoodMap, visited: Set<number>): NeighborhoodMap {
-    const matchingNeighbors: NeighborhoodMap = new Map<NeighborLocation, number>()
+  #claimRegion(startKey: number, unclaimed: Set<number>, withDiagonals: boolean): Set<number> {
+    const region = new Set<number>([startKey])
+    unclaimed.delete(startKey)
 
-    neighborhoodMap.forEach((neighborKey: number | undefined, location: NeighborLocation) => {
-      if (neighborKey !== undefined) {
-        const neighborItems = this.#cells.get(neighborKey)?.items
-
-        if (neighborItems === undefined || neighborItems.length === 0) {
-          cell.neighbors.set(location, undefined)
-        } else {
-          let neighborFound = false
-          for (const item of neighborItems) {
-            neighborFound = cell.items.includes(item)
-            if (neighborFound) {
-              break
-            }
-          }
-
-          if (neighborFound && !visited.has(neighborKey)) {
-            matchingNeighbors.set(location, neighborKey)
-          }
+    // a Set iterator also visits members added during iteration
+    for (const cellKey of region) {
+      for (const neighborKey of this.mapTheNeighborhood(cellKey, withDiagonals).values()) {
+        if (neighborKey !== undefined && unclaimed.delete(neighborKey)) {
+          region.add(neighborKey)
         }
       }
-    })
-
-    return matchingNeighbors
-  }
-
-  /**
-   *
-   * @param {[number, Cell<T>]} cell - a key/value pair from the grid map
-   * @param visited - a cheeky name for all previously found neighbors
-   * @returns
-   */
-  async #findMatchingNeighbors([cellKey, cell]: [number, Cell<T>], visited?: Set<number>, withDiagonals = false): Promise<Set<number>> {
-    const localVisited = visited !== undefined ? visited : new Set<number>()
-    localVisited.add(cellKey)
-
-    const theMap = this.mapTheNeighborhood(cellKey, withDiagonals)
-    const matchingNeighbors = this.#filterTheNeighborhood(cell, theMap, localVisited)
-
-    return Promise.all(
-      // eslint-disable-next-line @typescript-eslint/await-thenable
-      [...matchingNeighbors.values()].map((neighborKey: number | undefined) => {
-        if (neighborKey !== undefined) {
-          const neighbor = this.#cells.get(neighborKey)
-          if (neighbor !== undefined) {
-            localVisited.add(neighborKey)
-            return this.#findMatchingNeighbors([neighborKey, neighbor], localVisited, withDiagonals)
-          }
-        }
-      }),
-    ).then((newNeighborMaps: (Set<number> | undefined)[]) => {
-      for (const newNeighborMap of newNeighborMaps) {
-        if (newNeighborMap !== undefined) {
-          for (const newNeighbor of newNeighborMap) {
-            localVisited.add(newNeighbor)
-          }
-        }
-      }
-
-      return localVisited
-    })
-  }
-
-  /**
-   * Checks a cell and its neighbors to see if we have found a new side
-   *
-   * This was a fun one to figure out. The key was creating the SideInfo interface.
-   * This way I could iterate over the cells with exposed edges and only count new ones as a side.
-   * The key line is the `info.filter()`.
-   *
-   * @param {SideInfo<T>[]} info - the side information for the region
-   */
-  #countSides(info: SideInfo<T>[]): number {
-    if (info.length === 1) {
-      return 4
-    } else {
-      let sides = 0
-
-      for (const side of info) {
-        if (!side.counted) {
-          sides++
-          side.counted = true
-        }
-
-        for (const neighborCellKey of side.cell.neighbors.values()) {
-          const neighborSides = info.filter((entry: SideInfo<T>) => entry.cellKey === neighborCellKey && entry.direction === side.direction)
-          for (const neighborSide of neighborSides) {
-            neighborSide.counted = true
-          }
-        }
-      }
-
-      return sides
     }
+
+    return region
   }
 
   /**
+   * A polygon has as many sides as corners, so sides are counted by finding each cell's
+   * convex (both adjacent edges exposed) and concave (only the diagonal missing) corners.
    *
-   * @param {Set<number>} cells - a set of all item cells in the region
+   * @param {Set<number>} region - a set of all item cells in the region
    * @returns {RegionInfo} a RegionInfo object with area, perimeter, and side count
    */
-  #calculateRegionInfo(cells: Set<number>, withDiagonals = false): RegionInfo {
+  #calculateRegionInfo(region: Set<number>): RegionInfo {
     let perimeter = 0
+    let sides = 0
 
-    const sortedCells = [...cells].sort((a, b) => a - b)
-    const neighborDirections: NeighborLocation[] = ['above', 'right', 'below', 'left']
-    if (withDiagonals) {
-      neighborDirections.push('aboveLeft', 'aboveRight', 'belowLeft', 'belowRight')
-    }
+    for (const cellKey of region) {
+      const neighborhood = this.mapTheNeighborhood(cellKey, true)
+      const inRegion = (location: NeighborLocation): boolean => {
+        const neighborKey = neighborhood.get(location)
+        return neighborKey !== undefined && region.has(neighborKey)
+      }
 
-    const sideInfo: SideInfo<T>[] = []
+      perimeter += edgeDirections.filter((direction) => !inRegion(direction)).length
 
-    for (const cellKey of sortedCells) {
-      const cell = this.#cells.get(cellKey)
+      for (const [first, second, diagonal] of corners) {
+        const hasFirst = inRegion(first)
+        const hasSecond = inRegion(second)
 
-      if (cell !== undefined) {
-        let definedAndMatchingNeighbors = 0
-
-        for (const direction of neighborDirections) {
-          const neighborKey = cell.neighbors.get(direction)
-          if (neighborKey !== undefined && cells.has(neighborKey)) {
-            ++definedAndMatchingNeighbors
-          } else {
-            sideInfo.push({ cell, cellKey, direction, counted: false })
-          }
+        if ((!hasFirst && !hasSecond) || (hasFirst && hasSecond && !inRegion(diagonal))) {
+          ++sides
         }
-
-        const exposedEdges = 4 - definedAndMatchingNeighbors
-        perimeter += exposedEdges
       }
     }
 
     return {
-      cellNumbers: sortedCells,
-      area: sortedCells.length,
+      cellNumbers: [...region].sort((a, b) => a - b),
+      area: region.size,
       perimeter,
-      sides: this.#countSides(sideInfo),
+      sides,
     }
   }
 
@@ -585,19 +503,12 @@ export class Grid<T> {
    * @param {T} item - an item potentially in the grid
    * @returns {RegionResponse<T>} the item along with a RegionInfo object
    */
-  async findRegions(item: T, withDiagonals = false): Promise<RegionResponse<T>> {
-    let cells = this.#findCells(item)
+  findRegions(item: T, withDiagonals = false): RegionResponse<T> {
+    const unclaimed = new Set<number>(this.findCellNumbers(item))
     const regions: RegionInfo[] = []
 
-    while (cells.length > 0) {
-      const firstCell = cells[0]
-
-      const regionCells = await this.#findMatchingNeighbors(firstCell, undefined, withDiagonals)
-      const regionInfo = this.#calculateRegionInfo(regionCells, withDiagonals)
-
-      regions.push(regionInfo)
-
-      cells = cells.filter((entry: [number, Cell<T>]) => !regionCells.has(entry[0]))
+    for (const cellKey of unclaimed) {
+      regions.push(this.#calculateRegionInfo(this.#claimRegion(cellKey, unclaimed, withDiagonals)))
     }
 
     return {
@@ -619,7 +530,11 @@ export class Grid<T> {
    * @returns the coordinates of the first matching grid item
    */
   findPoint(item: T): Point | undefined {
-    return this.findPoints(item)[0]
+    for (const cell of this.#cells.values()) {
+      if (cell.items.includes(item)) return cell.point
+    }
+
+    return undefined
   }
 
   /**
@@ -635,7 +550,11 @@ export class Grid<T> {
    * @returns the cell number of the first matching grid item
    */
   findCellNumber(item: T): number | undefined {
-    return this.findCellNumbers(item)[0]
+    for (const [cellKey, cell] of this.#cells) {
+      if (cell.items.includes(item)) return cellKey
+    }
+
+    return undefined
   }
 
   //#endregion
@@ -713,20 +632,9 @@ export class Grid<T> {
    * @returns
    */
   clusteredWithinDistance(distance: number): boolean {
-    let totalDistance = 0
-    let comparisons = 0
-
-    const sortedEntries = [...this.#cells.entries()].sort((a, b) => a[0] - b[0])
-
-    for (let index1 = 0; index1 < sortedEntries.length; ++index1) {
-      const cell1 = sortedEntries[index1][1]
-      for (let index2 = index1 + 1; index2 < sortedEntries.length; ++index2) {
-        const cell2 = sortedEntries[index2][1]
-
-        totalDistance += Math.abs(cell2.point.x - cell1.point.x) + Math.abs(cell2.point.y - cell1.point.y)
-        ++comparisons
-      }
-    }
+    const points = [...this.#cells.values()].map((cell: Cell<T>) => cell.point)
+    const totalDistance = sumOfPairwiseDistances(points.map((point) => point.x)) + sumOfPairwiseDistances(points.map((point) => point.y))
+    const comparisons = (points.length * (points.length - 1)) / 2
 
     return totalDistance / comparisons <= distance
   }

@@ -3,13 +3,13 @@ import { getInput } from '@utils/files/index.js'
 import { Grid, RegionInfo, RegionResponse } from '@utils/models/Grid.js'
 import { printAnswers } from '@utils/printing/index.js'
 
-const getPlotMap = async (grid: Grid<string>, testValue?: string): Promise<RegionResponse<string>[]> => {
+const getPlotMap = (grid: Grid<string>, testValue?: string): RegionResponse<string>[] => {
   const plotMap: RegionResponse<string>[] = []
 
   const uniquePlants = grid.getUniqueItems()
   for (const plant of uniquePlants) {
     if (testValue === undefined || (testValue !== undefined && plant === testValue)) {
-      plotMap.push(await grid.findRegions(plant))
+      plotMap.push(grid.findRegions(plant))
     }
   }
 
@@ -30,7 +30,7 @@ export const run = async (params: RunParams) => {
     typeConstructor: String,
   })
 
-  const plotMap = await getPlotMap(grid)
+  const plotMap = getPlotMap(grid)
   const regions = plotMap.flatMap((data: RegionResponse<string>) => data.regions)
 
   printAnswers({

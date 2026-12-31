@@ -4,11 +4,8 @@ import { createDefaultEsmPreset } from 'ts-jest'
 export default {
   ...createDefaultEsmPreset(),
   testEnvironment: 'node',
-  transform: {
-    '^.+.tsx?$': ['ts-jest', {}],
-  },
   moduleNameMapper: {
-    '^utils/(.*)$': '<rootDir>/src/utils/$1',
+    '^@utils/(.*)$': '<rootDir>/src/utils/$1',
   },
   resolver: 'ts-jest-resolver',
 }

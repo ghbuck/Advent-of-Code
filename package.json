@@ -29,7 +29,7 @@
     "playground": "tsx src/tests/playground.ts",
     "session": "tsx src/index.ts --session",
     "start": "tsx src/index.ts",
-    "test": "jest",
+    "test": "NODE_OPTIONS=--experimental-vm-modules jest",
     "prepare": "husky"
   },
   "dependencies": {
