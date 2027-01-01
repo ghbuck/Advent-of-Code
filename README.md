@@ -6,7 +6,7 @@ Here are my attempts to have some nerdy, winter celebratory fun.
 
 The code in this repository follows the [automation guidelines on the /r/adventofcode community wiki](https://www.reddit.com/r/adventofcode/wiki/faqs/automation/).
 
-- **Only inputs requested:** The only requests this code makes against adventofcode.com is to download puzzle input.
+- **Minimal requests:** This code requests puzzle pages and inputs from adventofcode.com. `pnpm session` also requests the settings page to check the login.
 - **Requests are throttled:** Requests are made no more frequently than once per minute.
 - **Inputs are cached:** Inputs are locally cached so that any given input is only requested once. If the user wishes to download an input again, they must delete the relevant cache file.
 - **Inputs are not saved in GitHub:** As proprietary information, they are downloaded and cached in `./input`, which is excluded in `.gitignore`
@@ -24,7 +24,7 @@ pnpm start [day number] [RunParams] # when run in the shorthand use single chara
 pnpm start all
 pnpm start [RunParams]
 pnpm newday [RunParams]
-pnpm session [AoC.com session cookie value]
+pnpm session [AoC.com session cookie value] # without a value, logs in through the VS Code browser
 pnpm lint
 pnpm lint:fix
 pnpm typecheck
@@ -55,7 +55,11 @@ pnpm test
 
 ### Finding session id
 
-The session id is a cookie value set by logging into <https://adventofcode.com>. Open the developer tools of your browser to find, and then copy/paste the value into the `pnpm session` command.
+The session id is a cookie value set by logging into <https://adventofcode.com>.
+
+On macOS, run `pnpm session` in the VS Code terminal, Cmd-click the printed link, and log in. This needs the `workbench.browser.openLocalhostLinks` setting. The value is read from the VS Code browser cookie store.
+
+Otherwise, copy the value from the developer tools of your browser and run `pnpm session <value>`.
 
 ### Linting and formatting
 

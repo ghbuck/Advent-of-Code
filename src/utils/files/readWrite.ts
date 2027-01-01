@@ -1,5 +1,5 @@
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { resolve } from 'node:path'
+import { dirname, resolve } from 'node:path'
 import { cursorPrevLine, eraseLine } from 'ansi-escapes'
 import kleur from 'kleur'
 import { downloadExample, downloadInput } from '#utils/files/download.ts'
@@ -13,6 +13,7 @@ export const getSessionId = (): string => {
 }
 
 export const setSessionId = (sessionId: string) => {
+  mkdirSync(dirname(sessionIdPath), { recursive: true })
   writeFileSync(sessionIdPath, sessionId)
 }
 

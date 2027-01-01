@@ -13,7 +13,7 @@ import {
 import type { RunParams } from '#utils/dataTypes/index.ts'
 
 const baseUrl = 'https://adventofcode.com'
-const userAgent =
+export const userAgent =
   'github.com/ghbuck/Advent-of-Code ; contact @ https://github.com/ghbuck/Advent-of-Code/issues/new'
 const minRequestInterval = 60000
 

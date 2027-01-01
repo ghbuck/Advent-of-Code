@@ -82,11 +82,11 @@ for (const [index, arg] of args.entries()) {
       break
     case '--session':
       params.saveSessionId = true
-      if (nextArg === undefined || !(nextArg.length > 100)) {
-        console.log(kleur.red('No session id value found in `process.argv`'))
+      if (nextArg !== undefined && !(nextArg.length > 100)) {
+        console.log(kleur.red('Session id value in `process.argv` is too short'))
         process.exit(1)
       }
-      sessionId = nextArg
+      sessionId = nextArg ?? ''
       break
   }
 }
@@ -100,7 +100,8 @@ const runDay = async (params: RunParams) => {
 
     printRunTime(start, performance.now())
   } catch (error) {
-    if ((error as Error).message.startsWith('Cannot find module')) {
+    const dayModule = `/${params.year}/${params.day}/index.ts' imported from`
+    if ((error as Error).message.includes(dayModule)) {
       console.error(
         kleur.red(`Cannot find the index.ts for day ${params.day}, year ${params.year}\n`),
       )
@@ -113,7 +114,13 @@ const runDay = async (params: RunParams) => {
 if (params.createNewDay) {
   await createNewDay(params)
 } else if (params.saveSessionId) {
-  setSessionId(sessionId)
+  if (sessionId === '') {
+    // Imported on demand: loading `node:sqlite` prints an experimental warning
+    const { captureSessionId } = await import('#utils/files/session.ts')
+    await captureSessionId(params.defaultYear)
+  } else {
+    setSessionId(sessionId)
+  }
 } else {
   let days: number[] = []
 
