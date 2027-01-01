@@ -1,5 +1,5 @@
 import { RunParams } from '@utils/dataTypes/index.js'
-import { getLastRequestTimestamp, getSessionId, setLastRequestTimestamp } from '@utils/files/readWrite.js'
+import { getLastDayNum, getLastRequestTimestamp, getSessionId, setLastRequestTimestamp } from '@utils/files/readWrite.js'
 
 import select from '@inquirer/select'
 
@@ -81,10 +81,15 @@ const makeFetchRequest = async (url: string): Promise<string> => {
 
   if (canMakeRequest(Date.now())) {
     const response = await fetch(url, getRequestHeaders())
-    output = await response.text()
 
     const timestamp = url.endsWith('/input') ? Date.now() : 0
     setLastRequestTimestamp(timestamp)
+
+    if (!response.ok) {
+      throw new Error(`Request for ${url} failed: ${response.status} ${response.statusText}`)
+    }
+
+    output = await response.text()
   }
 
   return output
@@ -195,7 +200,11 @@ export const catchUpReadmeSections = async (year: number): Promise<void> => {
   const solutions = readmeParts[2]
   const existingDays = solutions.map((section: string) => Number(section.substring(9, section.indexOf(':')))).filter((day: number) => !isNaN(day))
 
-  const dayRange = Array.from({ length: new Date().getDate() }, (_, index) => index + 1)
+  const now = new Date()
+  const isCurrentEvent = year === now.getFullYear() && now.getMonth() === 11
+  const lastDay = getLastDayNum(year)
+  const openDays = year < now.getFullYear() ? lastDay : isCurrentEvent ? Math.min(now.getDate(), lastDay) : 0
+  const dayRange = Array.from({ length: openDays }, (_, index) => index + 1)
 
   for (const day of dayRange) {
     if (!existingDays.includes(day)) {

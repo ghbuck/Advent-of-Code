@@ -69,7 +69,7 @@ export const createNewDay = async (params: RunParams) => {
     copyFileSync(sourceFilePath, newFilePath)
   }
 
-  const doFileDownload = (params.year === params.defaultYear && params.day <= params.defaultDay) || params.year < params.defaultYear
+  const doFileDownload = params.year < new Date().getFullYear() || (params.year === params.defaultYear && params.day <= params.defaultDay)
 
   if (doFileDownload) {
     for (const filePath of inputFiles) {
@@ -125,10 +125,12 @@ export const getInput = async (params: RunParams): Promise<string> => {
       input = await downloadInput(params)
     }
 
-    writeFileSync(path, input)
+    if (input !== '') {
+      writeFileSync(path, input)
+    }
   }
 
-  if (input === undefined || input === '') {
+  if (input === '') {
     console.log(kleur.red(`Unable to download or read from cache the input for ${params.year} day ${params.day}`))
     process.exit(1)
   }
