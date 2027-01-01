@@ -1,6 +1,6 @@
-import { RunParams, Solution } from '@utils/dataTypes/index.js'
-import { getInput } from '@utils/files/index.js'
-import { printAnswers } from '@utils/printing/index.js'
+import { getInput } from '#utils/files/index.ts'
+import { printAnswers } from '#utils/printing/index.ts'
+import type { RunParams, Solution } from '#utils/dataTypes/index.ts'
 
 // type Edge = [number, number]
 type Coordinate = [number, number]
@@ -86,7 +86,7 @@ const layoutGrid = (map: AdjacencyMap, isTest: boolean): [number[][], Coordinate
   const grid = Array.from({ length: sideLength }, () => Array<number>(sideLength).fill(0))
   // create the container for the found coordinates
   // three for the anchor vertices and one forthe target vertex
-  const coordinates: Coordinate[] = new Array<Coordinate>(4).fill([0, 0])
+  const coordinates: Coordinate[] = Array.from<Coordinate>({ length: 4 }).fill([0, 0])
 
   // picking one of the corners as the starting point
   let current = corners.values().next().value as number
@@ -116,7 +116,11 @@ const layoutGrid = (map: AdjacencyMap, isTest: boolean): [number[][], Coordinate
         // and is not a corner or edge unless we're at the first or last row
         current = findWithCertainty(
           neighbors,
-          (n) => !seen.has(n) && (rowIndex !== 0 && rowIndex !== sideLength - 1 ? !corners.has(n) && !edges.has(n) : true),
+          (n) =>
+            !seen.has(n) &&
+            (rowIndex !== 0 && rowIndex !== sideLength - 1
+              ? !corners.has(n) && !edges.has(n)
+              : true),
         )
       } else if (colIndex === sideLength - 1) {
         // if we're at the last column, we want to pick the other neighbor
@@ -129,11 +133,17 @@ const layoutGrid = (map: AdjacencyMap, isTest: boolean): [number[][], Coordinate
         // we want to pick a neighbor that is connected to the element above and to the right
         const aboveRight = prevRow[colIndex + 1]
         const aboveRightNeighbors = getWithCertainty(map, aboveRight)
-        current = findWithCertainty(neighbors, (n) => !seen.has(n) && aboveRightNeighbors.includes(n))
+        current = findWithCertainty(
+          neighbors,
+          (n) => !seen.has(n) && aboveRightNeighbors.includes(n),
+        )
       } else {
         // if we're not at the first column and there is no previous row,
         // we want to pick a neighbor that is a corner or edge and not seen yet
-        current = findWithCertainty(neighbors, (n) => !seen.has(n) && (corners.has(n) || edges.has(n)))
+        current = findWithCertainty(
+          neighbors,
+          (n) => !seen.has(n) && (corners.has(n) || edges.has(n)),
+        )
       }
     }
   }
@@ -173,7 +183,10 @@ const calculateVectors = (coordinates: Coordinate[]): Coordinate[] => {
   return vectors
 }
 
-const properlyOrientCoordinates = (foundCoordinates: Coordinate[], actualCoordinates: Coordinate[]) => {
+const properlyOrientCoordinates = (
+  foundCoordinates: Coordinate[],
+  actualCoordinates: Coordinate[],
+) => {
   // first calculate the expected vector sequence from the actual coordinates
   // and use a string for quick comparison
   const expected = calculateVectors(actualCoordinates).flat().join()
@@ -231,7 +244,10 @@ export const run = async (params: RunParams) => {
   printAnswers({
     params,
     answer1: params.part === 'all' || params.part === 1 ? part1(grid) : undefined,
-    answer2: params.part === 'all' || params.part === 2 ? part2(foundCoordinates, actualCoordinates) : undefined,
+    answer2:
+      params.part === 'all' || params.part === 2
+        ? part2(foundCoordinates, actualCoordinates)
+        : undefined,
     solution,
   })
 }

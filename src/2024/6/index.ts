@@ -1,7 +1,7 @@
-import { Point, RunParams, Solution } from '@utils/dataTypes/index.js'
-import { getInput } from '@utils/files/index.js'
-import { isBetween } from '@utils/maths/index.js'
-import { printAnswers } from '@utils/printing/index.js'
+import { getInput } from '#utils/files/index.ts'
+import { isBetween } from '#utils/maths/index.ts'
+import { printAnswers } from '#utils/printing/index.ts'
+import type { Point, RunParams, Solution } from '#utils/dataTypes/index.ts'
 
 const directions: number[][] = [
   [0, -1],
@@ -10,12 +10,8 @@ const directions: number[][] = [
   [-1, 0],
 ]
 
-enum DirectionKey {
-  up,
-  right,
-  down,
-  left,
-}
+const DirectionKey = { up: 0, right: 1, down: 2, left: 3 } as const
+type DirectionKey = (typeof DirectionKey)[keyof typeof DirectionKey]
 
 interface RouteInfo {
   uniqueLocations: Set<string>
@@ -46,7 +42,9 @@ const getStartingPosition = (map: string[][]): Point => {
 }
 
 const nextPointOk = (nextPoint: Point, maxPosition: Point): boolean => {
-  return isBetween(nextPoint.x, 0, maxPosition.x, true) && isBetween(nextPoint.y, 0, maxPosition.y, true)
+  return (
+    isBetween(nextPoint.x, 0, maxPosition.x, true) && isBetween(nextPoint.y, 0, maxPosition.y, true)
+  )
 }
 
 const getNextPoint = (currentPoint: Point, direction: DirectionKey): Point => {
@@ -74,7 +72,7 @@ const processRoute = (map: string[][], maxPosition: Point, checkLoop = false): R
   const uniqueLocations = new Set<string>()
 
   let caratPoint = getStartingPosition(map)
-  let direction = DirectionKey.up
+  let direction: DirectionKey = DirectionKey.up
 
   uniqueLocations.add(`${caratPoint.x},${caratPoint.y}`)
   locations.add(`${caratPoint.x},${caratPoint.y},${direction}`)
@@ -111,7 +109,11 @@ const processRoute = (map: string[][], maxPosition: Point, checkLoop = false): R
   }
 }
 
-const findLoopObstructionLocationCount = (routeLocations: Set<string>, map: string[][], maxPoint: Point): Set<string> => {
+const findLoopObstructionLocationCount = (
+  routeLocations: Set<string>,
+  map: string[][],
+  maxPoint: Point,
+): Set<string> => {
   const loopPositions = new Set<string>()
 
   const startingPoint = getStartingPosition(map)

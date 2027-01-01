@@ -1,9 +1,8 @@
-import { RunParams, Solution } from '@utils/dataTypes/index.js'
-import { getInput } from '@utils/files/index.js'
-import { printAnswers } from '@utils/printing/index.js'
-
-import { Keypad } from './Keypad.js'
-import { Robot } from './Robot.js'
+import { getInput } from '#utils/files/index.ts'
+import { printAnswers } from '#utils/printing/index.ts'
+import { Keypad } from './Keypad.ts'
+import { Robot } from './Robot.ts'
+import type { RunParams, Solution } from '#utils/dataTypes/index.ts'
 
 interface SequenceResult {
   code: string
@@ -23,10 +22,17 @@ const arrows = [
   ['<', 'v', '>'],
 ]
 
-const calcComplexity = ({ code, numKeystrokes: cost }: SequenceResult): number => cost * Number(code.replaceAll(/[A-Za-z]+/g, ''))
-const sumAllCodeComplexities = (sequences: SequenceResult[]): number => sequences.reduce((total, sequence) => total + calcComplexity(sequence), 0)
+const calcComplexity = ({ code, numKeystrokes: cost }: SequenceResult): number =>
+  cost * Number(code.replaceAll(/[A-Za-z]+/g, ''))
+const sumAllCodeComplexities = (sequences: SequenceResult[]): number =>
+  sequences.reduce((total, sequence) => total + calcComplexity(sequence), 0)
 
-const runSolution = (codes: string[], numRobots: number, numKeypad: Keypad, dirKeypad: Keypad): number => {
+const runSolution = (
+  codes: string[],
+  numRobots: number,
+  numKeypad: Keypad,
+  dirKeypad: Keypad,
+): number => {
   const sequences: SequenceResult[] = []
 
   let robot: Robot | undefined

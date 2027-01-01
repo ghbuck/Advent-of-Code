@@ -1,11 +1,10 @@
-import { Point, RunParams, Solution } from '@utils/dataTypes/index.js'
-import { getInput } from '@utils/files/index.js'
-import { IBounds } from '@utils/models/Bounds.js'
-import { Grid } from '@utils/models/Grid.js'
-import { printAnswers } from '@utils/printing/index.js'
-
 import { cursorBackward, cursorPrevLine, eraseLine } from 'ansi-escapes'
 import kleur from 'kleur'
+import { getInput } from '#utils/files/index.ts'
+import { Grid } from '#utils/models/Grid.ts'
+import { printAnswers } from '#utils/printing/index.ts'
+import type { Point, RunParams, Solution } from '#utils/dataTypes/index.ts'
+import type { IBounds } from '#utils/models/Bounds.ts'
 
 type Velocity = Point
 
@@ -36,7 +35,12 @@ const makeGrid = (bounds: IBounds): Grid<RobotInfo> => {
   return grid
 }
 
-const simulateRobotMovement = (gridWidth: number, gridHeight: number, robotInfo: RobotInfo, runTime: number): RobotInfo => {
+const simulateRobotMovement = (
+  gridWidth: number,
+  gridHeight: number,
+  robotInfo: RobotInfo,
+  runTime: number,
+): RobotInfo => {
   const newX = (robotInfo.position.x + runTime * robotInfo.velocity.x) % gridWidth
   const newY = (robotInfo.position.y + runTime * robotInfo.velocity.y) % gridHeight
 
@@ -81,12 +85,18 @@ const calculateSafetyFactor = (grid: Grid<RobotInfo>): number => {
   return quadrants.reduce((factor: number, count: number) => factor * count, 1)
 }
 
-const runSimulation = (grid: Grid<RobotInfo>, robotInfo: RobotInfo[], runTime: number): Grid<RobotInfo> => {
+const runSimulation = (
+  grid: Grid<RobotInfo>,
+  robotInfo: RobotInfo[],
+  runTime: number,
+): Grid<RobotInfo> => {
   const bounds = grid.getBounds()
   const gridWidth = bounds.getMaxX() + 1
   const gridHeight = bounds.getMaxY() + 1
 
-  const simulatedRobots: RobotInfo[] = robotInfo.map((robot: RobotInfo) => simulateRobotMovement(gridWidth, gridHeight, robot, runTime))
+  const simulatedRobots: RobotInfo[] = robotInfo.map((robot: RobotInfo) =>
+    simulateRobotMovement(gridWidth, gridHeight, robot, runTime),
+  )
   simulatedRobots.forEach((robot: RobotInfo) => grid.putItem(robot, robot.position))
 
   return grid

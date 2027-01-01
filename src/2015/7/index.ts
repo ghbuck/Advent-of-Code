@@ -1,6 +1,6 @@
-import { RunParams, Solution } from '@utils/dataTypes/index.js'
-import { getInput } from '@utils/files/index.js'
-import { printAnswers } from '@utils/printing/index.js'
+import { getInput } from '#utils/files/index.ts'
+import { printAnswers } from '#utils/printing/index.ts'
+import type { RunParams, Solution } from '#utils/dataTypes/index.ts'
 
 type Wire = string
 type WireMap = Map<Wire, number | undefined>
@@ -75,7 +75,9 @@ const orderGates = (circuitInfo: CircuitInfo): CircuitInfo => {
 const parseInput = (input: string): CircuitInfo => {
   const wireRegex = /\b[a-z]+\b/g
   const wireMatch = input.match(wireRegex) ?? []
-  const wires: WireMap = new Map<Wire, number | undefined>([...wireMatch.sort()].map((wire) => [wire, undefined]))
+  const wires: WireMap = new Map<Wire, number | undefined>(
+    [...wireMatch.sort()].map((wire) => [wire, undefined]),
+  )
 
   const inputSignalRegex = /^(\d+) -> ([a-z]+)$/
   const operationRegex = /^([a-z]+|\d+)? ?(AND|OR|NOT|LSHIFT|RSHIFT)? ?([a-z]+|\d+)? -> ([a-z]+)$/

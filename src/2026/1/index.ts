@@ -1,6 +1,6 @@
-import { RunParams, Solution } from '@utils/dataTypes/index.js'
-import { getInput } from '@utils/files/index.js'
-import { printAnswers } from '@utils/printing/index.js'
+import { getInput } from '#utils/files/index.ts'
+import { printAnswers } from '#utils/printing/index.ts'
+import type { RunParams, Solution } from '#utils/dataTypes/index.ts'
 
 const parseInput = (input: string): number[] => {
   const baseArray = input.split('\n').map(Number)
@@ -10,7 +10,9 @@ const parseInput = (input: string): number[] => {
     map[num] = (map[num] ?? 0) + 1
   }
 
-  return baseArray.sort((a, b) => map[b] - map[a]).filter((item, index, array) => index === array.indexOf(item))
+  return baseArray
+    .sort((a, b) => map[b] - map[a])
+    .filter((item, index, array) => index === array.indexOf(item))
 }
 
 const part1 = (input: number[]): number => {

@@ -1,4 +1,4 @@
-import { Answer, PartNum } from '@utils/dataTypes/index.js'
+import type { Answer, PartNum } from '#utils/dataTypes/index.ts'
 
 export interface RunParams {
   year: number

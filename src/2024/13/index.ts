@@ -1,6 +1,6 @@
-import { Point, RunParams, Solution } from '@utils/dataTypes/index.js'
-import { getInput } from '@utils/files/index.js'
-import { printAnswers } from '@utils/printing/index.js'
+import { getInput } from '#utils/files/index.ts'
+import { printAnswers } from '#utils/printing/index.ts'
+import type { Point, RunParams, Solution } from '#utils/dataTypes/index.ts'
 
 interface MachineInfo {
   a: Point
@@ -22,7 +22,10 @@ interface MachineInfo {
  * 4. Plug in the values and compute B
  * 5. Pick either of the equations solved for A, and plugin in the values and the answer for B to get A
  */
-const calculateLowestCostForPrizes = (machineInfo: MachineInfo[], prizeLocationAdjuster = 0): number => {
+const calculateLowestCostForPrizes = (
+  machineInfo: MachineInfo[],
+  prizeLocationAdjuster = 0,
+): number => {
   let totalCost = 0
 
   const aPushCost = 3
@@ -34,7 +37,9 @@ const calculateLowestCostForPrizes = (machineInfo: MachineInfo[], prizeLocationA
       y: info.prizePoint.y + prizeLocationAdjuster,
     }
 
-    const bPushes = (info.a.x * prizeLocation.y - info.a.y * prizeLocation.x) / (info.a.x * info.b.y - info.a.y * info.b.x)
+    const bPushes =
+      (info.a.x * prizeLocation.y - info.a.y * prizeLocation.x) /
+      (info.a.x * info.b.y - info.a.y * info.b.x)
     const aPushes = (prizeLocation.x - bPushes * info.b.x) / info.a.x
 
     if (Number.isInteger(aPushes) && Number.isInteger(bPushes)) {

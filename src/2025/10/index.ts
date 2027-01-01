@@ -1,13 +1,11 @@
-import { bfs } from '@utils/algorithms/index.js'
-import { RunParams, Solution } from '@utils/dataTypes/index.js'
-import { getInput } from '@utils/files/index.js'
-import { Queue } from '@utils/models/Queue.js'
-import { printAnswers } from '@utils/printing/index.js'
-
-import { JoltageWorkerMsg } from './joltageWorker.js'
-
 import os from 'node:os'
 import { Worker } from 'node:worker_threads'
+import { bfs } from '#utils/algorithms/index.ts'
+import { getInput } from '#utils/files/index.ts'
+import { Queue } from '#utils/models/Queue.ts'
+import { printAnswers } from '#utils/printing/index.ts'
+import type { RunParams, Solution } from '#utils/dataTypes/index.ts'
+import type { JoltageWorkerMsg } from './joltageWorker.ts'
 
 interface Machine {
   lights: boolean[]
@@ -199,7 +197,10 @@ export const run = async (params: RunParams) => {
   printAnswers({
     params,
     answer1: params.part === 'all' || params.part === 1 ? findMinPushesForLights(input) : undefined,
-    answer2: params.part === 'all' || params.part === 2 ? await findMinPushesForJoltages(input) : undefined,
+    answer2:
+      params.part === 'all' || params.part === 2
+        ? await findMinPushesForJoltages(input)
+        : undefined,
     solution,
   })
 }

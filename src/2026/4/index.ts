@@ -1,6 +1,6 @@
-import { RunParams, Solution } from '@utils/dataTypes/index.js'
-import { getInput } from '@utils/files/index.js'
-import { printAnswers } from '@utils/printing/index.js'
+import { getInput } from '#utils/files/index.ts'
+import { printAnswers } from '#utils/printing/index.ts'
+import type { RunParams, Solution } from '#utils/dataTypes/index.ts'
 
 const ILLEGIBLE_MARK = '?'
 
@@ -15,7 +15,7 @@ const findShortestRepresentation = (barcode: string[]): Promise<number> => {
     // keep going up until we find a length that works
     for (let length = 1; ; length++) {
       // initialize the shortest representation array with undefined values
-      const shortestRep = new Array<string>(length)
+      const shortestRep = Array.from<string>({ length })
 
       // tryAgain is our break indicator
       let tryAgain = false

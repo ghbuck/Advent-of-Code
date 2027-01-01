@@ -1,8 +1,8 @@
-import { Point } from '@utils/dataTypes/index.js'
-import { Bounds, IBounds } from '@utils/models/Bounds.js'
-
 import { clearScreen } from 'ansi-escapes'
 import kleur from 'kleur'
+import { Bounds } from '#utils/models/Bounds.ts'
+import type { Point } from '#utils/dataTypes/index.ts'
+import type { IBounds } from '#utils/models/Bounds.ts'
 
 export interface IGrid<T> {
   input: string
@@ -30,7 +30,15 @@ export interface RegionResponse<T> {
   regions: RegionInfo[]
 }
 
-export type NeighborLocation = 'above' | 'below' | 'left' | 'right' | 'aboveLeft' | 'aboveRight' | 'belowLeft' | 'belowRight'
+export type NeighborLocation =
+  | 'above'
+  | 'below'
+  | 'left'
+  | 'right'
+  | 'aboveLeft'
+  | 'aboveRight'
+  | 'belowLeft'
+  | 'belowRight'
 export type NeighborhoodMap = Map<NeighborLocation, number | undefined>
 
 export type ShiftDirection = NeighborLocation
@@ -90,10 +98,16 @@ export class Grid<T> {
     this.#cells.clear()
     this.#bounds.clear()
 
-    const inputArray = args.input.split(args.splitter1).map((row: string) => row.split(args.splitter2).map(args.typeConstructor))
+    const inputArray = args.input
+      .split(args.splitter1)
+      .map((row: string) => row.split(args.splitter2).map(args.typeConstructor))
 
     this.#bounds.put({
-      x: inputArray.reduce((longestRow, row) => (row.length > longestRow.length ? row : longestRow), []).length - 1,
+      x:
+        inputArray.reduce(
+          (longestRow, row) => (row.length > longestRow.length ? row : longestRow),
+          [],
+        ).length - 1,
       y: inputArray.length - 1,
     })
 
@@ -171,7 +185,9 @@ export class Grid<T> {
    */
   addRow(items?: T[]) {
     if (items !== undefined && items.length > this.#bounds.getMaxX() + 1) {
-      throw new Error(kleur.red('The number of items supplied to the grid exceeds the number of columns'))
+      throw new Error(
+        kleur.red('The number of items supplied to the grid exceeds the number of columns'),
+      )
     }
 
     this.#bounds.put({
@@ -315,7 +331,10 @@ export class Grid<T> {
    * @throws {Error} if the new item would be placed out of bounds
    */
   putItem(item: T, location: Point | number) {
-    const existingItems = typeof location === 'number' ? this.#cells.get(location)?.items : this.#getCell(location)?.items
+    const existingItems =
+      typeof location === 'number'
+        ? this.#cells.get(location)?.items
+        : this.#getCell(location)?.items
 
     this.replaceItems([item, ...(existingItems ?? [])], location)
   }
@@ -335,7 +354,9 @@ export class Grid<T> {
     } else {
       if (!this.#bounds.isInside(location)) {
         throw new Error(
-          kleur.red(`The requested point, ${JSON.stringify(location)}, is outside the bounds of the grid, ${JSON.stringify(this.#bounds.getMax())}.`),
+          kleur.red(
+            `The requested point, ${JSON.stringify(location)}, is outside the bounds of the grid, ${JSON.stringify(this.#bounds.getMax())}.`,
+          ),
         )
       }
 
@@ -344,7 +365,10 @@ export class Grid<T> {
 
     this.#cells.set(cellNum, {
       items: Array.isArray(items) ? [...items] : [items],
-      point: typeof location === 'number' ? (this.#cells.get(cellNum)?.point ?? this.#pointOf(cellNum)) : location,
+      point:
+        typeof location === 'number'
+          ? (this.#cells.get(cellNum)?.point ?? this.#pointOf(cellNum))
+          : location,
     })
   }
 
@@ -383,7 +407,9 @@ export class Grid<T> {
    * @returns {[number, Cell<T>][]} an array of grid cell key/value pairs
    */
   #findCells(item: T): [number, Cell<T>][] {
-    return [...this.#cells.entries()].filter((entry: [number, Cell<T>]) => entry[1].items.includes(item))
+    return [...this.#cells.entries()].filter((entry: [number, Cell<T>]) =>
+      entry[1].items.includes(item),
+    )
   }
 
   /**
@@ -594,13 +620,17 @@ export class Grid<T> {
         if (args.replacer === '\\d') {
           newRow = row.map((items: T[]) => (items.length > 0 ? items.length.toFixed() : '.'))
         } else {
-          newRow = row.map((items: T[]) => (items.length > 0 && args.replacer !== undefined ? args.replacer : '.'))
+          newRow = row.map((items: T[]) =>
+            items.length > 0 && args.replacer !== undefined ? args.replacer : '.',
+          )
         }
       } else {
         if (args?.onlyTopItem) {
           newRow = row.map((items: T[]) => (items.length > 0 ? items[0] + '' : '.'))
         } else {
-          newRow = row.map((items: T[]) => (items.length > 1 ? `[${items.join(',')}]` : items.length === 1 ? items[0] + '' : '.'))
+          newRow = row.map((items: T[]) =>
+            items.length > 1 ? `[${items.join(',')}]` : items.length === 1 ? items[0] + '' : '.',
+          )
         }
       }
 
@@ -633,7 +663,9 @@ export class Grid<T> {
    */
   clusteredWithinDistance(distance: number): boolean {
     const points = [...this.#cells.values()].map((cell: Cell<T>) => cell.point)
-    const totalDistance = sumOfPairwiseDistances(points.map((point) => point.x)) + sumOfPairwiseDistances(points.map((point) => point.y))
+    const totalDistance =
+      sumOfPairwiseDistances(points.map((point) => point.x)) +
+      sumOfPairwiseDistances(points.map((point) => point.y))
     const comparisons = (points.length * (points.length - 1)) / 2
 
     return totalDistance / comparisons <= distance

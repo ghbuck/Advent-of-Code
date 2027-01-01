@@ -1,8 +1,7 @@
-import { RunParams, Solution } from '@utils/dataTypes/index.js'
-import { getInput } from '@utils/files/index.js'
-import { printAnswers } from '@utils/printing/index.js'
-
 import { createHash } from 'node:crypto'
+import { getInput } from '#utils/files/index.ts'
+import { printAnswers } from '#utils/printing/index.ts'
+import type { RunParams, Solution } from '#utils/dataTypes/index.ts'
 
 const findHashInput = (secretKey: string, searchValues: [string, string]): [number, number] => {
   const results: [number, number] = [-1, -1]

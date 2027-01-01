@@ -1,7 +1,7 @@
-import { reachable, statesAfter } from '@utils/algorithms/reachable.js'
-import { RunParams, Solution } from '@utils/dataTypes/index.js'
-import { getInput } from '@utils/files/index.js'
-import { printAnswers } from '@utils/printing/index.js'
+import { reachable, statesAfter } from '#utils/algorithms/reachable.ts'
+import { getInput } from '#utils/files/index.ts'
+import { printAnswers } from '#utils/printing/index.ts'
+import type { RunParams, Solution } from '#utils/dataTypes/index.ts'
 
 type ButtonFunction = (a: number) => number
 
@@ -34,7 +34,9 @@ const parseInput = (input: string): ButtonFunction[] => {
       // replacement operation follows next
     } else if (cleanedStr.includes('->')) {
       const [out, inp] = cleanedStr.split('->')
-      output.push((a: number) => (a === 0 ? Number(inp) : Number(a.toString(10).replaceAll(out, inp))))
+      output.push((a: number) =>
+        a === 0 ? Number(inp) : Number(a.toString(10).replaceAll(out, inp)),
+      )
 
       // append operation
     } else {

@@ -199,7 +199,7 @@ All this part required was to update the function parameters to accept a `maxChe
 
 Oh boy…
 
-At the beginning of the day I thought this was going to be a breeze. Just some basic mapping and bitwise calculations. Little did I know that I knew nothing about [binary adders](https://en.wikipedia.org/wiki/Adder_(electronics)).
+At the beginning of the day I thought this was going to be a breeze. Just some basic mapping and bitwise calculations. Little did I know that I knew nothing about [binary adders](<https://en.wikipedia.org/wiki/Adder_(electronics)>).
 
 #### $\textsf{\color{red}{Part 1: Building and running a circuit}}$
 

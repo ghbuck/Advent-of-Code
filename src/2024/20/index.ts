@@ -1,14 +1,18 @@
-import { findPaths } from '@utils/algorithms/Dijkstra/index.js'
-import { RunParams, Solution } from '@utils/dataTypes/index.js'
-import { getInput } from '@utils/files/index.js'
-import { getManhattanDistance } from '@utils/maths/geometry.js'
-import { printAnswers } from '@utils/printing/index.js'
+import { findPaths } from '#utils/algorithms/Dijkstra/index.ts'
+import { getInput } from '#utils/files/index.ts'
+import { getManhattanDistance } from '#utils/maths/geometry.ts'
+import { printAnswers } from '#utils/printing/index.ts'
+import type { RunParams, Solution } from '#utils/dataTypes/index.ts'
 
 const parseInput = (input: string): string[][] => {
   return input.split('\n').map((line) => line.split(''))
 }
 
-const findNumberOfCheats = (grid: string[][], minTimeSaved: number, maxCheatTime: number): number => {
+const findNumberOfCheats = (
+  grid: string[][],
+  minTimeSaved: number,
+  maxCheatTime: number,
+): number => {
   let numberOfCheats = 0
 
   const cheatMoveCost = 2

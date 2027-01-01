@@ -1,7 +1,7 @@
-import { Edge, Point, RunParams, Solution } from '@utils/dataTypes/index.js'
-import { getInput } from '@utils/files/index.js'
-import { getPolygonEdges } from '@utils/maths/index.js'
-import { printAnswers } from '@utils/printing/index.js'
+import { getInput } from '#utils/files/index.ts'
+import { getPolygonEdges } from '#utils/maths/index.ts'
+import { printAnswers } from '#utils/printing/index.ts'
+import type { Edge, Point, RunParams, Solution } from '#utils/dataTypes/index.ts'
 
 interface Answers {
   part1: number

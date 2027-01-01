@@ -7,7 +7,11 @@
  * @param steps The exact number of moves to make from the start state.
  * @returns The distinct states at exactly `steps` moves; earlier states are dropped unless revisited.
  */
-export const statesAfter = <T>(start: T, getNeighbors: (state: T) => Iterable<T>, steps: number): Set<T> => {
+export const statesAfter = <T>(
+  start: T,
+  getNeighbors: (state: T) => Iterable<T>,
+  steps: number,
+): Set<T> => {
   let seen = new Set<T>([start])
 
   for (let step = 0; step < steps; step++) {
@@ -27,7 +31,11 @@ export const statesAfter = <T>(start: T, getNeighbors: (state: T) => Iterable<T>
  * @param isAllowed A function that determines if a neighbor may be visited.
  * @returns The start state and every state reachable from it through allowed states.
  */
-export const reachable = <T>(start: T, getNeighbors: (state: T) => Iterable<T>, isAllowed: (state: T) => boolean): Set<T> => {
+export const reachable = <T>(
+  start: T,
+  getNeighbors: (state: T) => Iterable<T>,
+  isAllowed: (state: T) => boolean,
+): Set<T> => {
   const seen = new Set<T>([start])
 
   // Set iteration also visits entries added during the loop

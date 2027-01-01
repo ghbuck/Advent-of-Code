@@ -1,6 +1,6 @@
-import { Point, RunParams, Solution } from '@utils/dataTypes/index.js'
-import { getInput } from '@utils/files/index.js'
-import { printAnswers } from '@utils/printing/index.js'
+import { getInput } from '#utils/files/index.ts'
+import { printAnswers } from '#utils/printing/index.ts'
+import type { Point, RunParams, Solution } from '#utils/dataTypes/index.ts'
 
 interface Operations {
   'turn on': (current: number) => number

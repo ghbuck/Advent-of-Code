@@ -1,10 +1,9 @@
-import { Point, RunParams, Solution } from '@utils/dataTypes/index.js'
-import { getInput } from '@utils/files/index.js'
-import { Bounds } from '@utils/models/Bounds.js'
-import { printAnswers } from '@utils/printing/index.js'
-
 import { clearScreen } from 'ansi-escapes'
 import kleur from 'kleur'
+import { getInput } from '#utils/files/index.ts'
+import { Bounds } from '#utils/models/Bounds.ts'
+import { printAnswers } from '#utils/printing/index.ts'
+import type { Point, RunParams, Solution } from '#utils/dataTypes/index.ts'
 
 const paperRoll = '@'
 
@@ -127,8 +126,12 @@ export const run = async (params: RunParams) => {
 
   printAnswers({
     params,
-    answer1: params.part === 'all' || params.part === 1 ? initialMoveablePaperRolls.length : undefined,
-    answer2: params.part === 'all' || params.part === 2 ? findTotalMoveablePaperRolls(map, initialMoveablePaperRolls, params.isTest) : undefined,
+    answer1:
+      params.part === 'all' || params.part === 1 ? initialMoveablePaperRolls.length : undefined,
+    answer2:
+      params.part === 'all' || params.part === 2
+        ? findTotalMoveablePaperRolls(map, initialMoveablePaperRolls, params.isTest)
+        : undefined,
     solution,
   })
 }

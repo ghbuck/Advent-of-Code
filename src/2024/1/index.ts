@@ -1,6 +1,6 @@
-import { RunParams, Solution } from '@utils/dataTypes/index.js'
-import { getInput } from '@utils/files/index.js'
-import { printAnswers } from '@utils/printing/index.js'
+import { getInput } from '#utils/files/index.ts'
+import { printAnswers } from '#utils/printing/index.ts'
+import type { RunParams, Solution } from '#utils/dataTypes/index.ts'
 
 interface Lists {
   left: number[]
@@ -37,7 +37,10 @@ const getDifferenceScore = ({ left, right }: Lists): number => {
 }
 
 const getSimilarityScore = ({ left, right }: Lists): number => {
-  return left.reduce((total, current) => (total += current * right.filter((item) => item === current).length), 0)
+  return left.reduce(
+    (total, current) => (total += current * right.filter((item) => item === current).length),
+    0,
+  )
 }
 
 export const run = async (params: RunParams) => {

@@ -1,4 +1,4 @@
-import { Point } from '@utils/dataTypes/index.js'
+import type { Point } from '#utils/dataTypes/index.ts'
 
 export interface IBounds {
   min?: Point

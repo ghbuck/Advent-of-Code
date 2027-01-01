@@ -1,6 +1,6 @@
-import { findAllOptimalPaths } from '@utils/algorithms/Dijkstra/index.js'
-import { directionToToken } from '@utils/dataTypes/conversions.js'
-import { Point } from '@utils/dataTypes/index.js'
+import { findAllOptimalPaths } from '#utils/algorithms/Dijkstra/index.ts'
+import { directionToToken } from '#utils/dataTypes/conversions.ts'
+import type { Point } from '#utils/dataTypes/index.ts'
 
 export class Keypad {
   #keys: Map<string, Point>

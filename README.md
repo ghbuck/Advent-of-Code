@@ -14,17 +14,21 @@ The code in this repository follows the [automation guidelines on the /r/advento
 
 ## Commands
 
-The primary script is `start`. You can run `npm start` with just a day number, e.g.: `npm start 1`, or `npm start all` to run all days for the current year. The others are self explanatory
+The primary script is `start`. You can run `pnpm start` with just a day number, e.g.: `pnpm start 1`, or `pnpm start all` to run all days for the current year. The others are self explanatory
+
+Requires Node 26 (see `.nvmrc`) and pnpm.
 
 ```bash
-npm start [day number] # current year shorthand
-npm start [day number] [RunParams] # when run in the shorthand use single character flag, no hyphen
-npm start all
-npm start -- [RunParams]
-npm run newday -- [RunParams]
-npm run session -- [AoC.com session cookie value]
-npm run lint
-npm run format
+pnpm start [day number] # current year shorthand
+pnpm start [day number] [RunParams] # when run in the shorthand use single character flag, no hyphen
+pnpm start all
+pnpm start [RunParams]
+pnpm newday [RunParams]
+pnpm session [AoC.com session cookie value]
+pnpm lint
+pnpm lint:fix
+pnpm typecheck
+pnpm test
 ```
 
 ### RunParams
@@ -51,11 +55,11 @@ npm run format
 
 ### Finding session id
 
-The session id is a cookie value set by logging into <https://adventofcode.com>. Open the developer tools of your browser to find, and then copy/paste the value into the `npm run session` command.
+The session id is a cookie value set by logging into <https://adventofcode.com>. Open the developer tools of your browser to find, and then copy/paste the value into the `pnpm session` command.
 
 ### Linting and formatting
 
-You can run these commands separately, but I've added [lint-staged](https://www.npmjs.com/package/lint-staged) as a dev dependency so for any files you stage it will run both commands before committing. If there are any errors thrown it will disallow committing until rectified. (This is where running the lint command manually comes in handy)
+[lefthook](https://lefthook.dev) runs lint, format and type checks before each commit, and the tests before each push.
 
 ## TODO
 

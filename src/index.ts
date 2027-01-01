@@ -1,9 +1,8 @@
-import { Day, PartNum, RunParams } from '@utils/dataTypes/index.js'
-import { createNewDay, getLastDayNum, setSessionId } from '@utils/files/index.js'
-import { printRunTime } from '@utils/printing/index.js'
-
-import kleur from 'kleur'
 import { performance } from 'perf_hooks'
+import kleur from 'kleur'
+import { createNewDay, getLastDayNum, setSessionId } from '#utils/files/index.ts'
+import { printRunTime } from '#utils/printing/index.ts'
+import type { Day, PartNum, RunParams } from '#utils/dataTypes/index.ts'
 
 const defaultDate = new Date()
 let sessionId = ''
@@ -94,7 +93,7 @@ for (const [index, arg] of args.entries()) {
 
 const runDay = async (params: RunParams) => {
   try {
-    const dayToRun = (await import(`./${params.year}/${params.day}`)) as Day
+    const dayToRun = (await import(`./${params.year}/${params.day}/index.ts`)) as Day
 
     const start = performance.now()
     await dayToRun.run(params)
@@ -102,7 +101,9 @@ const runDay = async (params: RunParams) => {
     printRunTime(start, performance.now())
   } catch (error) {
     if ((error as Error).message.startsWith('Cannot find module')) {
-      console.error(kleur.red(`Cannot find the index.ts for day ${params.day}, year ${params.year}\n`))
+      console.error(
+        kleur.red(`Cannot find the index.ts for day ${params.day}, year ${params.year}\n`),
+      )
     } else {
       console.error(error)
     }

@@ -1,7 +1,7 @@
-import { bronKerbosch } from '@utils/algorithms/index.js'
-import { RunParams, Solution } from '@utils/dataTypes/index.js'
-import { getInput } from '@utils/files/index.js'
-import { printAnswers } from '@utils/printing/index.js'
+import { bronKerbosch } from '#utils/algorithms/index.ts'
+import { getInput } from '#utils/files/index.ts'
+import { printAnswers } from '#utils/printing/index.ts'
+import type { RunParams, Solution } from '#utils/dataTypes/index.ts'
 
 const parseInputForMap = (input: string): Map<string, string[]> => {
   const baseArray = input.split('\n').map((line: string) => line.split('-'))
@@ -61,7 +61,10 @@ const findLanWithAllComputers = (input: string): string => {
     vertices,
   )
 
-  const largestClique = cliques.reduce((largest, currentClique) => (currentClique.size > largest.size ? currentClique : largest), new Set<string>())
+  const largestClique = cliques.reduce(
+    (largest, currentClique) => (currentClique.size > largest.size ? currentClique : largest),
+    new Set<string>(),
+  )
 
   return [...largestClique].sort().join(',')
 }

@@ -1,7 +1,7 @@
-import { RunParams, Solution } from '@utils/dataTypes/index.js'
-import { getInput } from '@utils/files/index.js'
-import { getIntersection } from '@utils/maths/index.js'
-import { printAnswers } from '@utils/printing/index.js'
+import { getInput } from '#utils/files/index.ts'
+import { getIntersection } from '#utils/maths/index.ts'
+import { printAnswers } from '#utils/printing/index.ts'
+import type { RunParams, Solution } from '#utils/dataTypes/index.ts'
 
 interface RuleDef {
   before: Set<number>
@@ -79,7 +79,9 @@ const fixInvalidUpdates = (rules: RulesMap, updates: number[][]): number[][] => 
   const fixedUpdates: number[][] = []
 
   for (const update of updates) {
-    const fixedPages = update.toSorted((a: number, b: number): number => (rules.get(a)?.after.has(b) ? -1 : rules.get(b)?.after.has(a) ? 1 : 0))
+    const fixedPages = update.toSorted((a: number, b: number): number =>
+      rules.get(a)?.after.has(b) ? -1 : rules.get(b)?.after.has(a) ? 1 : 0,
+    )
 
     fixedUpdates.push(fixedPages)
   }
@@ -104,8 +106,14 @@ export const run = async (params: RunParams) => {
 
   printAnswers({
     params,
-    answer1: processedUpdates.valid.reduce((total: number, row: number[]) => (total += row[Math.floor(row.length / 2)]), 0),
-    answer2: fixedUpdates.reduce((total: number, row: number[]) => (total += row[Math.floor(row.length / 2)]), 0),
+    answer1: processedUpdates.valid.reduce(
+      (total: number, row: number[]) => (total += row[Math.floor(row.length / 2)]),
+      0,
+    ),
+    answer2: fixedUpdates.reduce(
+      (total: number, row: number[]) => (total += row[Math.floor(row.length / 2)]),
+      0,
+    ),
     solution,
   })
 }

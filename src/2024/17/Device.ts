@@ -1,4 +1,4 @@
-import { Instructions } from './Instructions.js'
+import { Instructions } from './Instructions.ts'
 
 export class Device {
   #pointer: number

@@ -1,7 +1,7 @@
-import { Point3D, RunParams, Solution } from '@utils/dataTypes/index.js'
-import { getInput } from '@utils/files/index.js'
-import { distanceBetweenPoints } from '@utils/maths/geometry.js'
-import { printAnswers } from '@utils/printing/index.js'
+import { getInput } from '#utils/files/index.ts'
+import { distanceBetweenPoints } from '#utils/maths/geometry.ts'
+import { printAnswers } from '#utils/printing/index.ts'
+import type { Point3D, RunParams, Solution } from '#utils/dataTypes/index.ts'
 
 interface JunctionBox {
   name: string
@@ -81,7 +81,11 @@ const mapCircuits = (junctionBoxes: JunctionBox[]) => {
   return circuits
 }
 
-const connectJunctionBoxes = (allBoxes: JunctionBox[], closestConnections: [JunctionBox, JunctionBox][], part1Attempts: number): [number, number] => {
+const connectJunctionBoxes = (
+  allBoxes: JunctionBox[],
+  closestConnections: [JunctionBox, JunctionBox][],
+  part1Attempts: number,
+): [number, number] => {
   let part1Answer = 0
   let part2Answer = 0
 
@@ -119,7 +123,11 @@ export const run = async (params: RunParams) => {
   const junctionBoxes = parseInput(await getInput(params))
   const closestConnections = findClosestConnections(junctionBoxes)
 
-  const [part1Answer, part2Answer] = connectJunctionBoxes(junctionBoxes, closestConnections, params.isTest ? 10 : 1000)
+  const [part1Answer, part2Answer] = connectJunctionBoxes(
+    junctionBoxes,
+    closestConnections,
+    params.isTest ? 10 : 1000,
+  )
 
   printAnswers({
     params,

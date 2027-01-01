@@ -1,11 +1,9 @@
-import { RunParams, Solution } from '@utils/dataTypes/index.js'
-import { getInput } from '@utils/files/index.js'
-import { printAnswers } from '@utils/printing/index.js'
+import { getInput } from '#utils/files/index.ts'
+import { printAnswers } from '#utils/printing/index.ts'
+import type { RunParams, Solution } from '#utils/dataTypes/index.ts'
 
-enum ItemType {
-  data,
-  space,
-}
+const ItemType = { data: 0, space: 1 } as const
+type ItemType = (typeof ItemType)[keyof typeof ItemType]
 
 interface MapInfo {
   id: number
@@ -24,7 +22,7 @@ const diskMapToLayout = (diskMap: number[]): DiskLayout => {
 
   let idCounter = 0
   for (const [index, mapItem] of diskMap.entries()) {
-    const itemType: ItemType = index % 2
+    const itemType = (index % 2) as ItemType
 
     processingMap.set(index, {
       id: itemType === ItemType.data ? idCounter++ : -1,
@@ -36,7 +34,9 @@ const diskMapToLayout = (diskMap: number[]): DiskLayout => {
   const dataInfo: MapInfo[] = []
   const spaceInfo: MapInfo[] = []
 
-  processingMap.forEach((info: MapInfo) => (info.type === ItemType.data ? dataInfo.push(info) : spaceInfo.push(info)))
+  processingMap.forEach((info: MapInfo) =>
+    info.type === ItemType.data ? dataInfo.push(info) : spaceInfo.push(info),
+  )
 
   return {
     data: dataInfo,
@@ -111,7 +111,9 @@ const reorderFiles = (diskMap: number[]): number[] => {
     }
 
     while (numSpaces > 0) {
-      const replacementIndex = layout.data.findLastIndex((item: MapInfo) => item.size > 0 && item.size <= numSpaces)
+      const replacementIndex = layout.data.findLastIndex(
+        (item: MapInfo) => item.size > 0 && item.size <= numSpaces,
+      )
 
       let replacement: MapInfo | undefined
       if (replacementIndex > index) {

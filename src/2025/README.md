@@ -73,7 +73,7 @@ const calcMaxJoltage = (powerBanks: number[][], numBatteriesToSave: number): num
     const bankMaxValues: number[] = bank.reduce((savedBatteries, currentBattery, index) => {
       const numRemainingBatteries = maxBankIndex - index
 
-      let checkIndex = Math.max(0, (numBatteriesToSave - numRemainingBatteries) - 1)
+      let checkIndex = Math.max(0, numBatteriesToSave - numRemainingBatteries - 1)
 
       for (checkIndex; checkIndex < savedBatteries.length; checkIndex++) {
         if (currentBattery > savedBatteries[checkIndex]) {

@@ -9,7 +9,12 @@ export interface BFSParams<T> {
 /**
  * @returns the fewest steps from start to a goal state, or -1 if no goal is reachable.
  */
-export const bfs = <T>({ start, getNeighbors, isGoal, getKey = (state) => state }: BFSParams<T>): number => {
+export const bfs = <T>({
+  start,
+  getNeighbors,
+  isGoal,
+  getKey = (state) => state,
+}: BFSParams<T>): number => {
   if (isGoal(start)) return 0
 
   const seen = new Set<unknown>([getKey(start)])

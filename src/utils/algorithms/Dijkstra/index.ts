@@ -1,2 +1,2 @@
-export { findPaths } from './standard.js'
-export { findAllOptimalPaths } from './allOptimal.js'
+export { findPaths } from './standard.ts'
+export { findAllOptimalPaths } from './allOptimal.ts'

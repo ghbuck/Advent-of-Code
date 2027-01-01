@@ -1,4 +1,4 @@
-import { Point } from '@utils/dataTypes/index.js'
+import type { Point } from '#utils/dataTypes/index.ts'
 
 export interface AStarNode {
   x: number
@@ -79,7 +79,9 @@ export const aStar = <T>({ grid, start, goal, blockedSpace }: AStarParams<T>): A
       neighbor.parent = current
 
       // If already in openSet with a lower f value, skip
-      const existing = openSet.find((node: AStarNode) => node.x === neighbor.x && node.y === neighbor.y)
+      const existing = openSet.find(
+        (node: AStarNode) => node.x === neighbor.x && node.y === neighbor.y,
+      )
       if (existing && existing.f <= neighbor.f) {
         continue
       }

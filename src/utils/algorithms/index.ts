@@ -1,3 +1,3 @@
-export * from './bfs.js'
-export * from './bronKerbosch.js'
-export * from './repeatingStringPatterns.js'
+export * from './bfs.ts'
+export * from './bronKerbosch.ts'
+export * from './repeatingStringPatterns.ts'

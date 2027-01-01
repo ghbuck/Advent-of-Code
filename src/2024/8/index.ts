@@ -1,11 +1,12 @@
-import { Point, RunParams, Solution } from '@utils/dataTypes/index.js'
-import { getInput } from '@utils/files/index.js'
-import { isBetweenInclusive } from '@utils/maths/index.js'
-import { printAnswers } from '@utils/printing/index.js'
+import { getInput } from '#utils/files/index.ts'
+import { isBetweenInclusive } from '#utils/maths/index.ts'
+import { printAnswers } from '#utils/printing/index.ts'
+import type { Point, RunParams, Solution } from '#utils/dataTypes/index.ts'
 
 type NodeMap = Map<string, Point[]>
 
-const inBounds = (point: Point, maxPoint: Point): boolean => isBetweenInclusive(point.x, 0, maxPoint.x) && isBetweenInclusive(point.y, 0, maxPoint.y)
+const inBounds = (point: Point, maxPoint: Point): boolean =>
+  isBetweenInclusive(point.x, 0, maxPoint.x) && isBetweenInclusive(point.y, 0, maxPoint.y)
 
 const getNodeMap = (map: string[][], maxPoint: Point): NodeMap => {
   const nodeMap: NodeMap = new Map<string, Point[]>()

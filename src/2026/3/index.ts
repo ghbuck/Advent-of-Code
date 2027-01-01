@@ -1,6 +1,6 @@
-import { RunParams, Solution } from '@utils/dataTypes/index.js'
-import { getInput } from '@utils/files/index.js'
-import { printAnswers } from '@utils/printing/index.js'
+import { getInput } from '#utils/files/index.ts'
+import { printAnswers } from '#utils/printing/index.ts'
+import type { RunParams, Solution } from '#utils/dataTypes/index.ts'
 
 const TREE = '#'
 const EMPTY = '.'
@@ -31,7 +31,9 @@ const parseSquare = async (forest: Forest, cellPoint: ForestPoint, u: Vector): P
     ]
 
     // skip if any corner is out of bounds
-    if (cornerPoints.some(([r, c]) => r < 0 || r >= forest.length || c < 0 || c >= forest[0].length)) {
+    if (
+      cornerPoints.some(([r, c]) => r < 0 || r >= forest.length || c < 0 || c >= forest[0].length)
+    ) {
       resolve(0)
       return
     }
@@ -53,7 +55,12 @@ const parseSquare = async (forest: Forest, cellPoint: ForestPoint, u: Vector): P
   })
 }
 
-const parseRow = async (forest: Forest, p2Vectors: Vector[][], rowIndex: number, doRotate?: boolean): Promise<number> => {
+const parseRow = async (
+  forest: Forest,
+  p2Vectors: Vector[][],
+  rowIndex: number,
+  doRotate?: boolean,
+): Promise<number> => {
   // short-circuit if we're at the last row, no groups can be formed downward
   if (rowIndex === forest.length - 1) {
     return 0
@@ -100,17 +107,23 @@ const parseRow = async (forest: Forest, p2Vectors: Vector[][], rowIndex: number,
     const cellPoint: ForestPoint = [rowIndex, colIndex]
 
     // then parse each potential square defined by the locked corner and a vector
-    const results = await Promise.all(rowVectors.map((vector) => parseSquare(forest, cellPoint, vector)))
+    const results = await Promise.all(
+      rowVectors.map((vector) => parseSquare(forest, cellPoint, vector)),
+    )
     numGroups += results.reduce((acc, val) => acc + val, 0)
   }
 
   return numGroups
 }
 
-const runParsing = async (forest: Forest, p2Vectors: Vector[][], doRotate: boolean): Promise<number> => {
-  return Promise.all(forest.map((_, rowIndex) => parseRow(forest, p2Vectors, rowIndex, doRotate))).then((results) =>
-    results.reduce((acc, val) => acc + val, 0),
-  )
+const runParsing = async (
+  forest: Forest,
+  p2Vectors: Vector[][],
+  doRotate: boolean,
+): Promise<number> => {
+  return Promise.all(
+    forest.map((_, rowIndex) => parseRow(forest, p2Vectors, rowIndex, doRotate)),
+  ).then((results) => results.reduce((acc, val) => acc + val, 0))
 }
 
 export const run = async (params: RunParams) => {
@@ -123,12 +136,20 @@ export const run = async (params: RunParams) => {
 
   // generate potential vectors for the second point of the squares
   const maxSideLength = forest.length - 1
-  const p2Vectors = new Array(forest.length).fill(null).map((_, i) => Array.from({ length: maxSideLength - i }, (_, j): Vector => [0, j + 1]))
+  const p2Vectors = Array.from({ length: forest.length })
+    .fill(null)
+    .map((_, i) => Array.from({ length: maxSideLength - i }, (_, j): Vector => [0, j + 1]))
 
   printAnswers({
     params,
-    answer1: params.part === 'all' || params.part === 1 ? await runParsing(forest, p2Vectors, false) : undefined,
-    answer2: params.part === 'all' || params.part === 2 ? await runParsing(forest, p2Vectors, true) : undefined,
+    answer1:
+      params.part === 'all' || params.part === 1
+        ? await runParsing(forest, p2Vectors, false)
+        : undefined,
+    answer2:
+      params.part === 'all' || params.part === 2
+        ? await runParsing(forest, p2Vectors, true)
+        : undefined,
     solution,
   })
 }

@@ -1,6 +1,17 @@
-import { getKey, getSharedInfo, pointsAreEqual, processDirections, reconstructOptimalPaths } from '@utils/algorithms/Dijkstra/helpers.js'
-import { DijkstraDirectionHandlerParams, DijkstraNodeV2, DijkstraParams, DijkstraResults } from '@utils/algorithms/Dijkstra/interfaces.js'
-import { Queue } from '@utils/models/Queue.js'
+import {
+  getKey,
+  getSharedInfo,
+  pointsAreEqual,
+  processDirections,
+  reconstructOptimalPaths,
+} from '#utils/algorithms/Dijkstra/helpers.ts'
+import { Queue } from '#utils/models/Queue.ts'
+import type {
+  DijkstraDirectionHandlerParams,
+  DijkstraNodeV2,
+  DijkstraParams,
+  DijkstraResults,
+} from '#utils/algorithms/Dijkstra/interfaces.ts'
 
 export const findAllOptimalPaths = <T>(params: DijkstraParams<T>): DijkstraResults[] => {
   const optimalPaths: DijkstraNodeV2[] = []
@@ -8,13 +19,26 @@ export const findAllOptimalPaths = <T>(params: DijkstraParams<T>): DijkstraResul
   const best = new Map<string, number>()
   const queue = new Queue<DijkstraNodeV2>(true)
 
-  const [bounds, startNode, endPoint, endChar, loggingGrid] = getSharedInfo(params.grid, params.start, params.end)
+  const [bounds, startNode, endPoint, endChar, loggingGrid] = getSharedInfo(
+    params.grid,
+    params.start,
+    params.end,
+  )
 
-  const directionHandler = ({ currentV2, newPosition, newCost, extraCost, direction }: DijkstraDirectionHandlerParams) => {
+  const directionHandler = ({
+    currentV2,
+    newPosition,
+    newCost,
+    extraCost,
+    direction,
+  }: DijkstraDirectionHandlerParams) => {
     let doAnimation = false
 
     if (newCost < cheapestPathCost && newCost - (currentV2.previous?.cost ?? 0) !== extraCost) {
-      queue.enqueue({ position: newPosition, cost: newCost, direction: direction, previous: currentV2 }, 0)
+      queue.enqueue(
+        { position: newPosition, cost: newCost, direction: direction, previous: currentV2 },
+        0,
+      )
       doAnimation = params.doAnimation ?? false
     }
 

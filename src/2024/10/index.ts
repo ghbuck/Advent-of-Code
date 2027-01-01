@@ -1,6 +1,6 @@
-import { Point, RunParams, Solution } from '@utils/dataTypes/index.js'
-import { getInput } from '@utils/files/index.js'
-import { printAnswers } from '@utils/printing/index.js'
+import { getInput } from '#utils/files/index.ts'
+import { printAnswers } from '#utils/printing/index.ts'
+import type { Point, RunParams, Solution } from '#utils/dataTypes/index.ts'
 
 interface PathInfo {
   endpoints: Set<string>
@@ -12,7 +12,12 @@ interface PathValuation {
   rating: number
 }
 
-const followPath = async (value: number, endValue: number, point: Point, map: number[][]): Promise<PathInfo> => {
+const followPath = async (
+  value: number,
+  endValue: number,
+  point: Point,
+  map: number[][],
+): Promise<PathInfo> => {
   const pathInfo: PathInfo = {
     endpoints: new Set<string>(),
     rating: 0,
@@ -72,12 +77,17 @@ const evaluateTrails = async (map: number[][], trailEnd: number): Promise<PathVa
     }
   }
 
-  return Promise.all(zeros.map((point: Point) => followPath(0, trailEnd, point, map))).then((values: PathInfo[]) => {
-    return {
-      score: values.reduce((total: number, current: PathInfo) => (total += current.endpoints.size), 0),
-      rating: values.reduce((total: number, current: PathInfo) => (total += current.rating), 0),
-    }
-  })
+  return Promise.all(zeros.map((point: Point) => followPath(0, trailEnd, point, map))).then(
+    (values: PathInfo[]) => {
+      return {
+        score: values.reduce(
+          (total: number, current: PathInfo) => (total += current.endpoints.size),
+          0,
+        ),
+        rating: values.reduce((total: number, current: PathInfo) => (total += current.rating), 0),
+      }
+    },
+  )
 }
 
 export const run = async (params: RunParams) => {

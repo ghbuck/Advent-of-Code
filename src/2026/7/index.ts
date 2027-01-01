@@ -1,6 +1,6 @@
-import { RunParams, Solution } from '@utils/dataTypes/index.js'
-import { getInput } from '@utils/files/index.js'
-import { printAnswers } from '@utils/printing/index.js'
+import { getInput } from '#utils/files/index.ts'
+import { printAnswers } from '#utils/printing/index.ts'
+import type { RunParams, Solution } from '#utils/dataTypes/index.ts'
 
 interface EquationParams {
   terms: Map<string, number>
@@ -94,7 +94,11 @@ const parseInput = (input: string): EquationParams[] => {
   return equations
 }
 
-const doSubstitution = (termName: string, current: EquationParams, storedNodes: Map<string, EquationParams>) => {
+const doSubstitution = (
+  termName: string,
+  current: EquationParams,
+  storedNodes: Map<string, EquationParams>,
+) => {
   // Substitute the stored node's terms into the current equation for the given term name.
   const storedNode = storedNodes.get(termName)
   if (!storedNode) {
@@ -198,8 +202,12 @@ export const run = async (params: RunParams) => {
 
   printAnswers({
     params,
-    answer1: params.part === 'all' || params.part === 1 ? findLocation(processedInput, 'SHOVEL') : undefined,
-    answer2: params.part === 'all' || params.part === 2 ? findLocation(processedInput, 'X') : undefined,
+    answer1:
+      params.part === 'all' || params.part === 1
+        ? findLocation(processedInput, 'SHOVEL')
+        : undefined,
+    answer2:
+      params.part === 'all' || params.part === 2 ? findLocation(processedInput, 'X') : undefined,
     solution,
   })
 }

@@ -1,9 +1,8 @@
-import { Point } from '@utils/dataTypes/index.js'
-import { Grid, IGrid } from '@utils/models/Grid.js'
-
-import { beforeEach, describe, expect, test } from '@jest/globals'
-
-import { testStringGrid } from './testData/grid.js'
+import { beforeEach, describe, expect, test } from 'vitest'
+import { Grid } from '#utils/models/Grid.ts'
+import { testStringGrid } from './testData/grid.ts'
+import type { Point } from '#utils/dataTypes/index.ts'
+import type { IGrid } from '#utils/models/Grid.ts'
 
 describe('Grid model tests', () => {
   const constructorArgs: IGrid<string> = {
@@ -157,7 +156,8 @@ describe('Grid model tests', () => {
   })
 
   describe('Sparse and edge case tests', () => {
-    const build = (input: string) => new Grid<string>({ input, splitter1: '\n', splitter2: '', typeConstructor: String })
+    const build = (input: string) =>
+      new Grid<string>({ input, splitter1: '\n', splitter2: '', typeConstructor: String })
 
     test('addRow() keeps the existing last cell', () => {
       const grid = build('ab\ncd')
@@ -204,7 +204,9 @@ describe('Grid model tests', () => {
       const { regions } = grid.findRegions('a')
 
       expect(regions.map((region) => region.cellNumbers)).toEqual([[1, 2]])
-      expect(grid.findRegions('b').regions.map((region) => region.cellNumbers)).toEqual([[1, 2, 3, 4]])
+      expect(grid.findRegions('b').regions.map((region) => region.cellNumbers)).toEqual([
+        [1, 2, 3, 4],
+      ])
     })
 
     test('findRegions() counts inner and outer sides of a ring', () => {

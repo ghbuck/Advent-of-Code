@@ -1,7 +1,8 @@
-import { RunParams, Solution } from '@utils/dataTypes/index.js'
-import { getInput } from '@utils/files/index.js'
-import { Grid, RegionInfo, RegionResponse } from '@utils/models/Grid.js'
-import { printAnswers } from '@utils/printing/index.js'
+import { getInput } from '#utils/files/index.ts'
+import { Grid } from '#utils/models/Grid.ts'
+import { printAnswers } from '#utils/printing/index.ts'
+import type { RunParams, Solution } from '#utils/dataTypes/index.ts'
+import type { RegionInfo, RegionResponse } from '#utils/models/Grid.ts'
 
 const getPlotMap = (grid: Grid<string>, testValue?: string): RegionResponse<string>[] => {
   const plotMap: RegionResponse<string>[] = []
@@ -35,8 +36,12 @@ export const run = async (params: RunParams) => {
 
   printAnswers({
     params,
-    answer1: regions.map((info: RegionInfo) => info.area * info.perimeter).reduce((total: number, current: number) => (total += current), 0),
-    answer2: regions.map((info: RegionInfo) => info.area * info.sides).reduce((total: number, current: number) => (total += current), 0),
+    answer1: regions
+      .map((info: RegionInfo) => info.area * info.perimeter)
+      .reduce((total: number, current: number) => (total += current), 0),
+    answer2: regions
+      .map((info: RegionInfo) => info.area * info.sides)
+      .reduce((total: number, current: number) => (total += current), 0),
     solution,
   })
 }

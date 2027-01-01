@@ -1,5 +1,5 @@
-import { CardinalDirection, Point } from '@utils/dataTypes/index.js'
-import { Bounds } from '@utils/models/Bounds.js'
+import type { CardinalDirection, Point } from '#utils/dataTypes/index.ts'
+import type { Bounds } from '#utils/models/Bounds.ts'
 
 export interface DijkstraNode {
   position: Point
@@ -34,7 +34,10 @@ export interface DijkstraDirectionHandlerParams {
   direction: Point
 }
 
-export interface DijkstraDirectionParams<T> extends Omit<DijkstraParams<T>, 'start' | 'end' | 'doAnimation'> {
+export interface DijkstraDirectionParams<T> extends Omit<
+  DijkstraParams<T>,
+  'start' | 'end' | 'doAnimation'
+> {
   current: DijkstraNode | DijkstraNodeV2
   bounds: Bounds
   endChar: T

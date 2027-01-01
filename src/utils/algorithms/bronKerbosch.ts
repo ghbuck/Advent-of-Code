@@ -19,7 +19,13 @@ const getNeighbors = <T>(graph: BronKerboschGraph<T>, vertex: T): Set<T> => {
  * Bron-Kerbosch algorithm for finding maximal cliques in a graph.
  * Learned from https://en.wikipedia.org/wiki/Bron%E2%80%93Kerbosch_algorithm
  */
-export const bronKerbosch = <T>(graph: BronKerboschGraph<T>, cliques: Set<T>[], P: Set<T>, R = new Set<T>(), X = new Set<T>()) => {
+export const bronKerbosch = <T>(
+  graph: BronKerboschGraph<T>,
+  cliques: Set<T>[],
+  P: Set<T>,
+  R = new Set<T>(),
+  X = new Set<T>(),
+) => {
   if (P.size === 0 && X.size === 0) {
     cliques.push(new Set(R)) // Output maximal clique
     return

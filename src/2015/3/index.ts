@@ -1,12 +1,17 @@
-import { RunParams, Solution } from '@utils/dataTypes/index.js'
-import { getInput } from '@utils/files/index.js'
-import { printAnswers } from '@utils/printing/index.js'
+import { getInput } from '#utils/files/index.ts'
+import { printAnswers } from '#utils/printing/index.ts'
+import type { RunParams, Solution } from '#utils/dataTypes/index.ts'
 
 const parseInput = (input: string): string[] => {
   return input.split('')
 }
 
-const visitHouse = (direction: string, x: number, y: number, visited: Set<string>): [number, number] => {
+const visitHouse = (
+  direction: string,
+  x: number,
+  y: number,
+  visited: Set<string>,
+): [number, number] => {
   switch (direction) {
     case '^':
       y += 1

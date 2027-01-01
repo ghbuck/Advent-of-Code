@@ -1,4 +1,5 @@
-import { CardinalDirection, Point, pointsToDirections, tokenDirections } from '@utils/dataTypes/index.js'
+import { pointsToDirections, tokenDirections } from '#utils/dataTypes/index.ts'
+import type { CardinalDirection, Point } from '#utils/dataTypes/index.ts'
 
 export const directionToToken = (direction: Point | undefined): string => {
   let token = ''
@@ -14,5 +15,9 @@ export const directionToToken = (direction: Point | undefined): string => {
 }
 
 export const getCardinalDirection = (direction: Point | undefined): CardinalDirection => {
-  return (direction !== undefined ? pointsToDirections.get(`${direction.x},${direction.y}`) : undefined) ?? 'north'
+  return (
+    (direction !== undefined
+      ? pointsToDirections.get(`${direction.x},${direction.y}`)
+      : undefined) ?? 'north'
+  )
 }

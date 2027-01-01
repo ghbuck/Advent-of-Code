@@ -1,6 +1,17 @@
-import { getKey, getSharedInfo, pointsAreEqual, processDirections, reconstructPath } from '@utils/algorithms/Dijkstra/helpers.js'
-import { DijkstraDirectionHandlerParams, DijkstraNode, DijkstraParams, DijkstraResults } from '@utils/algorithms/Dijkstra/interfaces.js'
-import { Queue } from '@utils/models/Queue.js'
+import {
+  getKey,
+  getSharedInfo,
+  pointsAreEqual,
+  processDirections,
+  reconstructPath,
+} from '#utils/algorithms/Dijkstra/helpers.ts'
+import { Queue } from '#utils/models/Queue.ts'
+import type {
+  DijkstraDirectionHandlerParams,
+  DijkstraNode,
+  DijkstraParams,
+  DijkstraResults,
+} from '#utils/algorithms/Dijkstra/interfaces.ts'
 
 export const findPaths = <T>(params: DijkstraParams<T>): DijkstraResults[] => {
   const results: DijkstraResults[] = []
@@ -9,9 +20,18 @@ export const findPaths = <T>(params: DijkstraParams<T>): DijkstraResults[] => {
   const queue = new Queue<DijkstraNode>(true)
   const parentMap = new Map<string, DijkstraNode>()
 
-  const [bounds, startNode, endPoint, endChar, loggingGrid] = getSharedInfo(params.grid, params.start, params.end)
+  const [bounds, startNode, endPoint, endChar, loggingGrid] = getSharedInfo(
+    params.grid,
+    params.start,
+    params.end,
+  )
 
-  const directionHandler = ({ current, newPosition, newCost, direction }: DijkstraDirectionHandlerParams) => {
+  const directionHandler = ({
+    current,
+    newPosition,
+    newCost,
+    direction,
+  }: DijkstraDirectionHandlerParams) => {
     let doAnimation = false
 
     const newNode: DijkstraNode = { position: newPosition, cost: newCost, direction: direction }

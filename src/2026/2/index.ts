@@ -1,6 +1,6 @@
-import { RunParams, Solution } from '@utils/dataTypes/index.js'
-import { getInput } from '@utils/files/index.js'
-import { printAnswers } from '@utils/printing/index.js'
+import { getInput } from '#utils/files/index.ts'
+import { printAnswers } from '#utils/printing/index.ts'
+import type { RunParams, Solution } from '#utils/dataTypes/index.ts'
 
 // pass `-o [number] on test run to select a specific test program
 const testAnswers: Record<string, number> = {
@@ -64,7 +64,7 @@ const part2 = (program: WaypointStop[]): number => {
     .toSorted((a, b) => waypointMap[a] - waypointMap[b])
 
   // start with the first unique point as the initial sorted point
-  const sortedUniquePoints: WaypointStop[] = [...uniquePoints.splice(0, 1)]
+  const sortedUniquePoints: WaypointStop[] = uniquePoints.splice(0, 1)
 
   // while there are still unique points to place, find the furthest one from the last placed point
   while (uniquePoints.length > 0) {
@@ -94,13 +94,18 @@ const part2 = (program: WaypointStop[]): number => {
 
   // at this point, sortedUniquePoints contains the unique points
   // in the order that maximizes the distance between consecutive points
-  const counts = Object.fromEntries(sortedUniquePoints.map((point) => [point, 0])) as Record<WaypointStop, number>
+  const counts = Object.fromEntries(sortedUniquePoints.map((point) => [point, 0])) as Record<
+    WaypointStop,
+    number
+  >
   for (const point of program) {
     counts[point]++
   }
 
   // reconstruct the program by repeating each unique point according to its original count
-  const newProgram = Object.entries(counts).flatMap(([point, count]) => Array<WaypointStop>(count).fill(point as WaypointStop))
+  const newProgram = Object.entries(counts).flatMap(([point, count]) =>
+    Array<WaypointStop>(count).fill(point as WaypointStop),
+  )
 
   // now we have a new program that can use part 1's logic to calculate the total distance
   return part1(newProgram)

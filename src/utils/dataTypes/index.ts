@@ -1,9 +1,9 @@
-import { Point } from './interfaces.js'
-import { CardinalDirection } from './types.js'
+import type { Point } from './interfaces.ts'
+import type { CardinalDirection } from './types.ts'
 
-export * from './conversions.js'
-export * from './interfaces.js'
-export * from './types.js'
+export * from './conversions.ts'
+export * from './interfaces.ts'
+export * from './types.ts'
 
 export const cardinalDirections = new Map<CardinalDirection, Point>([
   ['north', { x: 0, y: -1 }],

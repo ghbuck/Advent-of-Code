@@ -18,7 +18,10 @@ export const checkForX_MAS = (input: string[][]): number => {
       const char = row[charIndex]
 
       if (char === 'A') {
-        numFoundWords += checkWestToEast(input, rowIndex, charIndex) && checkEastToWest(input, rowIndex, charIndex) ? 1 : 0
+        numFoundWords +=
+          checkWestToEast(input, rowIndex, charIndex) && checkEastToWest(input, rowIndex, charIndex)
+            ? 1
+            : 0
       }
     }
   }

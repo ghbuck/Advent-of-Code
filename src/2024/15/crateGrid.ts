@@ -1,13 +1,13 @@
+import { cursorBackward, cursorLeft, eraseEndLine, eraseLine } from 'ansi-escapes'
+import kleur from 'kleur'
+import { cardinalDirections, tokensToDirections } from '#utils/dataTypes/index.ts'
 /**
  * I really didn't do this day well and the code is a mess.
  * Attempts to adjust the main file to work with crates just kept getting
  * more and more complicated. I finally gave up and just wrote a new file…
  */
-import { Point, cardinalDirections, tokensToDirections } from '@utils/dataTypes/index.js'
-import { DrawGridParams, Grid } from '@utils/models/Grid.js'
-
-import { cursorBackward, cursorLeft, eraseEndLine, eraseLine } from 'ansi-escapes'
-import kleur from 'kleur'
+import type { Point } from '#utils/dataTypes/index.ts'
+import type { DrawGridParams, Grid } from '#utils/models/Grid.ts'
 
 //#region file globals
 
@@ -71,8 +71,16 @@ const tryToMoveCrate = (
     if (nextLeftChar === aBox) {
       if (!tryToMoveCrate(grid, secondPoint, nextLeftChar, move, deltas, cratesToMove)) return null
     } else {
-      if (nextLeftChar === aBox1 && !tryToMoveCrate(grid, secondPoint, nextLeftChar, move, deltas, cratesToMove)) return null
-      if (nextRightChar === aBox && !tryToMoveCrate(grid, thirdPoint, nextRightChar, move, deltas, cratesToMove)) return null
+      if (
+        nextLeftChar === aBox1 &&
+        !tryToMoveCrate(grid, secondPoint, nextLeftChar, move, deltas, cratesToMove)
+      )
+        return null
+      if (
+        nextRightChar === aBox &&
+        !tryToMoveCrate(grid, thirdPoint, nextRightChar, move, deltas, cratesToMove)
+      )
+        return null
     }
   }
 
@@ -80,7 +88,11 @@ const tryToMoveCrate = (
   return cratesToMove
 }
 
-export const processCrateMovement = ({ grid, moves }: ParsingResult, drawParams: DrawGridParams<string>, isTest: boolean): Grid<string> => {
+export const processCrateMovement = (
+  { grid, moves }: ParsingResult,
+  drawParams: DrawGridParams<string>,
+  isTest: boolean,
+): Grid<string> => {
   let robotLocation = grid.findPoint(robot)
   if (robotLocation === undefined) throw new Error(kleur.red('Robot location not found'))
 

@@ -1,14 +1,11 @@
-import { RunParams, Solution } from '@utils/dataTypes/index.js'
-import { getInput } from '@utils/files/index.js'
-import { printAnswers } from '@utils/printing/index.js'
+import { getInput } from '#utils/files/index.ts'
+import { printAnswers } from '#utils/printing/index.ts'
+import type { RunParams, Solution } from '#utils/dataTypes/index.ts'
 
 type Wire = string
 
-enum BitwiseOperator {
-  AND,
-  OR,
-  XOR,
-}
+const BitwiseOperator = { AND: 0, OR: 1, XOR: 2 } as const
+type BitwiseOperator = (typeof BitwiseOperator)[keyof typeof BitwiseOperator]
 
 interface Gate {
   operator: BitwiseOperator
@@ -52,7 +49,9 @@ const parseInput = (input: string): ParseInfo => {
   const [wireInput, gateInput] = input.split('\n\n')
 
   const wireMatch = gateInput.match(/\b[a-z][a-z0-9][a-z0-9]\b/g) ?? []
-  const wires = new Map<Wire, number | undefined>([...wireMatch.sort()].map((wire) => [wire, undefined]))
+  const wires = new Map<Wire, number | undefined>(
+    [...wireMatch.sort()].map((wire) => [wire, undefined]),
+  )
 
   for (const value of wireInput.split('\n')) {
     const [wire, valueStr] = value.split(': ')
@@ -75,7 +74,8 @@ const parseInput = (input: string): ParseInfo => {
   }
 }
 
-const hasUndefined = (wires: Map<Wire, number | undefined>): boolean => [...wires.values()].filter((value) => value === undefined).length > 0
+const hasUndefined = (wires: Map<Wire, number | undefined>): boolean =>
+  [...wires.values()].filter((value) => value === undefined).length > 0
 const hasUnrun = (gates: Gate[]): boolean => gates.filter((gate: Gate) => !gate.hasRun).length > 0
 
 const runSystem = ({ wires, gates }: ParseInfo): number[] => {
@@ -106,7 +106,9 @@ const runSystem = ({ wires, gates }: ParseInfo): number[] => {
     }
   } while (hasUnrun(gates) && hasUndefined(wires))
 
-  const zWires = [...wires.entries()].filter(([key]) => key.startsWith('z')).map(([, value]) => value)
+  const zWires = [...wires.entries()]
+    .filter(([key]) => key.startsWith('z'))
+    .map(([, value]) => value)
 
   const zWiresValues: number[] = []
   for (const wire of zWires) {
@@ -125,7 +127,12 @@ const calculateDecimalOutput = ({ wires, gates }: ParseInfo): number => {
 }
 
 const createHalfAdder = (gate1: Gate, gate2: Gate): HalfAdder => {
-  const and1 = gate1.operator === BitwiseOperator.AND ? gate1 : gate2.operator === BitwiseOperator.AND ? gate2 : undefined
+  const and1 =
+    gate1.operator === BitwiseOperator.AND
+      ? gate1
+      : gate2.operator === BitwiseOperator.AND
+        ? gate2
+        : undefined
   const xor1 = and1 === gate1 ? gate2 : gate1
 
   if (and1 === undefined) throw new Error('First AND gate found')
@@ -139,7 +146,11 @@ const createHalfAdder = (gate1: Gate, gate2: Gate): HalfAdder => {
   return { bitString: gate1BitString, and1, xor1 }
 }
 
-const createFullAdder = (halfAdder: HalfAdder, carryIn: Gate | undefined, gates: Gate[]): FullAdder => {
+const createFullAdder = (
+  halfAdder: HalfAdder,
+  carryIn: Gate | undefined,
+  gates: Gate[],
+): FullAdder => {
   const and1Connections = gates.filter(({ inputs }: Gate) => inputs.includes(halfAdder.and1.output))
   const xor1Connections = gates.filter(({ inputs }: Gate) => inputs.includes(halfAdder.xor1.output))
 
@@ -155,7 +166,8 @@ const createFullAdder = (halfAdder: HalfAdder, carryIn: Gate | undefined, gates:
 
 const hasInput = (gate1: Gate | undefined, gate2: Gate | undefined): boolean =>
   gate1 !== undefined && gate2 !== undefined && gate1.inputs.includes(gate2.output)
-const outputStartsWith = (gate: Gate | undefined, value: string): boolean => gate !== undefined && gate.output.startsWith(value)
+const outputStartsWith = (gate: Gate | undefined, value: string): boolean =>
+  gate !== undefined && gate.output.startsWith(value)
 
 const checkTheAdder = (adder: FullAdder, badWires: Set<string>) => {
   // a note for 'or.ouput': the final bit, here 45, is simply the carry from the penultimate bit
@@ -170,7 +182,10 @@ const checkTheAdder = (adder: FullAdder, badWires: Set<string>) => {
     },
     or: {
       inputs: hasInput(adder.or, adder.and1) && hasInput(adder.or, adder.and2),
-      output: adder.bitString === '44' ? outputStartsWith(adder.or, 'z') : !outputStartsWith(adder.or, 'z'),
+      output:
+        adder.bitString === '44'
+          ? outputStartsWith(adder.or, 'z')
+          : !outputStartsWith(adder.or, 'z'),
     },
     xor1: {
       inputs: true,

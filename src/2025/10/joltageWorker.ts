@@ -1,5 +1,5 @@
-import GLPK, { type LP } from 'glpk.js/node'
 import { parentPort } from 'node:worker_threads'
+import GLPK, { type LP } from 'glpk.js/node'
 
 interface BaseMsg {
   type: 'ready' | 'shutdown'

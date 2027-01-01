@@ -1,8 +1,9 @@
-import { findAllOptimalPaths } from '@utils/algorithms/Dijkstra/index.js'
-import { DijkstraNode, DijkstraResults } from '@utils/algorithms/Dijkstra/interfaces.js'
-import { Point, RunParams, Solution, cardinalDirections } from '@utils/dataTypes/index.js'
-import { getInput } from '@utils/files/index.js'
-import { printAnswers } from '@utils/printing/index.js'
+import { findAllOptimalPaths } from '#utils/algorithms/Dijkstra/index.ts'
+import { cardinalDirections } from '#utils/dataTypes/index.ts'
+import { getInput } from '#utils/files/index.ts'
+import { printAnswers } from '#utils/printing/index.ts'
+import type { DijkstraNode, DijkstraResults } from '#utils/algorithms/Dijkstra/interfaces.ts'
+import type { Point, RunParams, Solution } from '#utils/dataTypes/index.ts'
 
 const findCheapestPath = (grid: string[][]): DijkstraResults[] => {
   let start: Point = { x: 0, y: 0 }
@@ -29,7 +30,10 @@ const findCheapestPath = (grid: string[][]): DijkstraResults[] => {
   })
 }
 
-const countSharedPathLocations = (results: DijkstraResults[], cheapestCost: number): Set<string> => {
+const countSharedPathLocations = (
+  results: DijkstraResults[],
+  cheapestCost: number,
+): Set<string> => {
   const sharedPathLocations = new Set<string>()
 
   results

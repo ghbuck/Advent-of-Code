@@ -1,8 +1,7 @@
-import { RunParams, Solution } from '@utils/dataTypes/index.js'
-import { getInput } from '@utils/files/index.js'
-import { printAnswers } from '@utils/printing/index.js'
-
-import { Device } from './Device.js'
+import { getInput } from '#utils/files/index.ts'
+import { printAnswers } from '#utils/printing/index.ts'
+import { Device } from './Device.ts'
+import type { RunParams, Solution } from '#utils/dataTypes/index.ts'
 
 export type Opcode = number
 export type Operand = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7
@@ -65,8 +64,14 @@ export const run = async (params: RunParams) => {
 
   printAnswers({
     params,
-    answer1: params.part === 'all' || params.part === 1 ? runProgram(initialRegisterInfo, program) : undefined,
-    answer2: params.part === 'all' || params.part === 2 ? reverseRunProgram(initialRegisterInfo, program) : undefined,
+    answer1:
+      params.part === 'all' || params.part === 1
+        ? runProgram(initialRegisterInfo, program)
+        : undefined,
+    answer2:
+      params.part === 'all' || params.part === 2
+        ? reverseRunProgram(initialRegisterInfo, program)
+        : undefined,
     solution,
   })
 }

@@ -1,12 +1,11 @@
-import { Point, RunParams, Solution } from '@utils/dataTypes/index.js'
-import { getInput } from '@utils/files/index.js'
-import { DrawGridParams, Grid, NeighborLocation } from '@utils/models/Grid.js'
-import { printAnswers } from '@utils/printing/index.js'
-
-import { processCrateMovement } from './crateGrid.js'
-
 import { cursorBackward, cursorLeft, eraseEndLine, eraseLine } from 'ansi-escapes'
 import kleur from 'kleur'
+import { getInput } from '#utils/files/index.ts'
+import { Grid } from '#utils/models/Grid.ts'
+import { printAnswers } from '#utils/printing/index.ts'
+import { processCrateMovement } from './crateGrid.ts'
+import type { Point, RunParams, Solution } from '#utils/dataTypes/index.ts'
+import type { DrawGridParams, NeighborLocation } from '#utils/models/Grid.ts'
 
 //#region file globals
 
@@ -62,7 +61,11 @@ const parseInput = async (params: RunParams, isRun2: boolean): Promise<ParsingRe
   const input = inputString.split(/\n\n/)
 
   if (isRun2) {
-    input[0] = input[0].replaceAll('#', '##').replaceAll('O', '[]').replaceAll('.', '..').replaceAll('@', '@.')
+    input[0] = input[0]
+      .replaceAll('#', '##')
+      .replaceAll('O', '[]')
+      .replaceAll('.', '..')
+      .replaceAll('@', '@.')
   }
 
   return {
@@ -128,7 +131,12 @@ const moveBoxes = (params: MoveParams): Point => {
   return robotDest
 }
 
-const moveRobot = (grid: Grid<string>, robotLocation: Point, newLocation: Point, isTest: boolean): Point => {
+const moveRobot = (
+  grid: Grid<string>,
+  robotLocation: Point,
+  newLocation: Point,
+  isTest: boolean,
+): Point => {
   grid.deleteItem(robot, robotLocation)
   grid.putItem(robot, newLocation)
 
@@ -164,7 +172,14 @@ const processMovement = ({ grid, moves }: ParsingResult, isTest: boolean): Grid<
       continue
     }
 
-    const keyDelta = move === '^' ? -grid.getColumnCount() : move === '>' ? 1 : move === 'v' ? grid.getColumnCount() : -1
+    const keyDelta =
+      move === '^'
+        ? -grid.getColumnCount()
+        : move === '>'
+          ? 1
+          : move === 'v'
+            ? grid.getColumnCount()
+            : -1
 
     let numBoxes = 0
     const keysToMove: number[][] = []

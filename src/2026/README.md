@@ -57,9 +57,8 @@ and then created the corners with basic maths, e.g.
 ```js
 const cornerPoints = [
   [rowIndex, colIndex],
-  [rowIndex, colIndex+sideLength],
-  [rowIndex+sideLength, colIndex+sideLength]
-  [rowIndex+sideLength,colIndex]
+  [rowIndex, colIndex + sideLength],
+  [rowIndex + sideLength, colIndex + sideLength][(rowIndex + sideLength, colIndex)],
 ]
 ```
 

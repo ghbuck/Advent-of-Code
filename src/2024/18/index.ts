@@ -1,7 +1,7 @@
-import { aStar } from '@utils/algorithms/aStar.js'
-import { Point, RunParams, Solution } from '@utils/dataTypes/index.js'
-import { getInput } from '@utils/files/index.js'
-import { printAnswers } from '@utils/printing/index.js'
+import { aStar } from '#utils/algorithms/aStar.ts'
+import { getInput } from '#utils/files/index.ts'
+import { printAnswers } from '#utils/printing/index.ts'
+import type { Point, RunParams, Solution } from '#utils/dataTypes/index.ts'
 
 const freeSpace = '.'
 const blockedSpace = '#'
@@ -9,7 +9,9 @@ const blockedSpace = '#'
 const findShortestPath = (points: Point[], bounds: Point, isTest: boolean): number => {
   const maxBytes = isTest ? 12 : 1024
 
-  const grid = Array.from({ length: bounds.y + 1 }, () => Array.from({ length: bounds.x + 1 }, () => freeSpace))
+  const grid = Array.from({ length: bounds.y + 1 }, () =>
+    Array.from({ length: bounds.x + 1 }, () => freeSpace),
+  )
 
   for (let byteNum = 1; byteNum <= maxBytes; ++byteNum) {
     const point = points[byteNum - 1]
@@ -27,7 +29,9 @@ const findShortestPath = (points: Point[], bounds: Point, isTest: boolean): numb
 }
 
 const findFirstBlockedPath = (points: Point[], bounds: Point): string => {
-  const grid = Array.from({ length: bounds.y + 1 }, () => Array.from({ length: bounds.x + 1 }, () => freeSpace))
+  const grid = Array.from({ length: bounds.y + 1 }, () =>
+    Array.from({ length: bounds.x + 1 }, () => freeSpace),
+  )
 
   const startingPoint = { x: 0, y: 0 }
 

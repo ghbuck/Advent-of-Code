@@ -1,2 +1,2 @@
-export * from './download.js'
-export * from './readWrite.js'
+export * from './download.ts'
+export * from './readWrite.ts'

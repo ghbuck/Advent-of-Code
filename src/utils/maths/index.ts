@@ -1,3 +1,3 @@
-export * from './algebra.js'
-export * from './comparisons.js'
-export * from './geometry.js'
+export * from './algebra.ts'
+export * from './comparisons.ts'
+export * from './geometry.ts'

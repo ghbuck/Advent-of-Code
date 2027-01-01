@@ -1,9 +1,8 @@
-import { RunParams, Solution } from '@utils/dataTypes/index.js'
-import { getInput } from '@utils/files/index.js'
-import { printAnswers } from '@utils/printing/index.js'
-
-import { checkForX_MAS } from './x-masFunctions.js'
-import { checkForXMAS } from './xmasFunctions.js'
+import { getInput } from '#utils/files/index.ts'
+import { printAnswers } from '#utils/printing/index.ts'
+import { checkForX_MAS } from './x-masFunctions.ts'
+import { checkForXMAS } from './xmasFunctions.ts'
+import type { RunParams, Solution } from '#utils/dataTypes/index.ts'
 
 export const run = async (params: RunParams) => {
   const solution: Solution = {

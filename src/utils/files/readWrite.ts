@@ -1,10 +1,9 @@
-import { RunParams } from '@utils/dataTypes/index.js'
-import { downloadExample, downloadInput } from '@utils/files/download.js'
-
-import { cursorPrevLine, eraseLine } from 'ansi-escapes'
-import kleur from 'kleur'
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
+import { cursorPrevLine, eraseLine } from 'ansi-escapes'
+import kleur from 'kleur'
+import { downloadExample, downloadInput } from '#utils/files/download.ts'
+import type { RunParams } from '#utils/dataTypes/index.ts'
 
 const sessionIdPath = resolve('.', 'input', 'sessionId.txt')
 const lastRequestTimestampPath = resolve('.', 'input', 'lastRequestTimestamp.txt')
@@ -55,7 +54,10 @@ export const createNewDay = async (params: RunParams) => {
 
   const sourceFilePath = resolve('.', 'src', 'utils', 'template', 'index.ts')
   const newFilePath = resolve(dayFolder, 'index.ts')
-  const inputFiles = [resolve(inputFolder, `${params.day}_example.txt`), resolve(inputFolder, `${params.day}.txt`)]
+  const inputFiles = [
+    resolve(inputFolder, `${params.day}_example.txt`),
+    resolve(inputFolder, `${params.day}.txt`),
+  ]
 
   for (const folder of [inputFolder, yearFolder, dayFolder]) {
     if (!existsSync(folder)) {
@@ -69,7 +71,9 @@ export const createNewDay = async (params: RunParams) => {
     copyFileSync(sourceFilePath, newFilePath)
   }
 
-  const doFileDownload = params.year < new Date().getFullYear() || (params.year === params.defaultYear && params.day <= params.defaultDay)
+  const doFileDownload =
+    params.year < new Date().getFullYear() ||
+    (params.year === params.defaultYear && params.day <= params.defaultDay)
 
   if (doFileDownload) {
     for (const filePath of inputFiles) {
@@ -131,7 +135,11 @@ export const getInput = async (params: RunParams): Promise<string> => {
   }
 
   if (input === '') {
-    console.log(kleur.red(`Unable to download or read from cache the input for ${params.year} day ${params.day}`))
+    console.log(
+      kleur.red(
+        `Unable to download or read from cache the input for ${params.year} day ${params.day}`,
+      ),
+    )
     process.exit(1)
   }
 

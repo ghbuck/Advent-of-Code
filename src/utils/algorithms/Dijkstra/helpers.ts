@@ -1,7 +1,6 @@
-import { DijkstraDirectionParams, DijkstraNode, DijkstraNodeV2, DijkstraStartNode } from '@utils/algorithms/Dijkstra/interfaces.js'
+import { clearScreen } from 'ansi-escapes'
+import kleur from 'kleur'
 import {
-  CardinalDirection,
-  Point,
   cardinalDirections,
   eastPrioritizedDirections,
   getCardinalDirection,
@@ -9,11 +8,15 @@ import {
   southPrioritizedDirections,
   tokenDirections,
   westPrioritizedDirections,
-} from '@utils/dataTypes/index.js'
-import { Bounds } from '@utils/models/Bounds.js'
-
-import { clearScreen } from 'ansi-escapes'
-import kleur from 'kleur'
+} from '#utils/dataTypes/index.ts'
+import { Bounds } from '#utils/models/Bounds.ts'
+import type {
+  DijkstraDirectionParams,
+  DijkstraNode,
+  DijkstraNodeV2,
+  DijkstraStartNode,
+} from '#utils/algorithms/Dijkstra/interfaces.ts'
+import type { CardinalDirection, Point } from '#utils/dataTypes/index.ts'
 
 //#region local helpers
 
@@ -48,7 +51,9 @@ const findPoint = <T>(grid: T[][], item: T): Point => {
   return point
 }
 
-const getPrioritizedDirections = (firstDirection: Point | undefined): [CardinalDirection, Point][] => {
+const getPrioritizedDirections = (
+  firstDirection: Point | undefined,
+): [CardinalDirection, Point][] => {
   if (firstDirection === undefined) {
     return [...cardinalDirections.entries()]
   } else {
@@ -69,7 +74,11 @@ const getPrioritizedDirections = (firstDirection: Point | undefined): [CardinalD
 
 //#region exported helpers
 
-export const getSharedInfo = <T>(grid: T[][], start: DijkstraStartNode | T, end: Point | T): [Bounds, DijkstraStartNode, Point, T, string[][]] => {
+export const getSharedInfo = <T>(
+  grid: T[][],
+  start: DijkstraStartNode | T,
+  end: Point | T,
+): [Bounds, DijkstraStartNode, Point, T, string[][]] => {
   const bounds: Point = {
     x: grid[0].length - 1,
     y: grid.length - 1,
@@ -117,13 +126,26 @@ export const processDirections = <T>({
     const isFreeSpace = !isBlockedSpace && (freeSpace === undefined || nextSpace === freeSpace)
 
     if (isEndSpace || isFreeSpace) {
-      const isTurn = current.direction && (current.direction.x !== direction.x || current.direction.y !== direction.y)
+      const isTurn =
+        current.direction &&
+        (current.direction.x !== direction.x || current.direction.y !== direction.y)
 
-      const extraCost = isTurn ? (turnCostCalculator !== undefined ? turnCostCalculator(directionKey) : turnCost) : 0
+      const extraCost = isTurn
+        ? turnCostCalculator !== undefined
+          ? turnCostCalculator(directionKey)
+          : turnCost
+        : 0
       const moveCost = moveCostCalculator !== undefined ? moveCostCalculator(directionKey) : 1
       const newCost = current.cost + moveCost + extraCost
 
-      const doAnimation = handler({ current, currentV2: current as DijkstraNodeV2, newPosition, newCost, extraCost, direction })
+      const doAnimation = handler({
+        current,
+        currentV2: current as DijkstraNodeV2,
+        newPosition,
+        newCost,
+        extraCost,
+        direction,
+      })
 
       if (doAnimation) {
         loggingGrid[newPosition.y][newPosition.x] = tokenDirections.get(directionKey) ?? '.'
@@ -145,7 +167,10 @@ export const processDirections = <T>({
   }
 }
 
-export const reconstructPath = (endNode: DijkstraNode, parentMap: Map<string, DijkstraNode>): DijkstraNode[] => {
+export const reconstructPath = (
+  endNode: DijkstraNode,
+  parentMap: Map<string, DijkstraNode>,
+): DijkstraNode[] => {
   const path: DijkstraNode[] = []
   path.push(endNode)
 

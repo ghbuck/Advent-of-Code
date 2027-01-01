@@ -1,0 +1,16 @@
+pre-commit:
+  commands:
+    lint:
+      run: pnpm lint:fix
+      stage_fixed: true
+      glob: '*.{js,ts,mjs,json,md}'
+    type-check:
+      run: pnpm typecheck
+      glob: '*.{js,ts,mjs}'
+
+pre-push:
+  commands:
+    test:
+      run: pnpm test
+      env:
+        NODE_ENV: test

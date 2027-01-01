@@ -1,6 +1,6 @@
-import { RunParams, Solution } from '@utils/dataTypes/index.js'
-import { getInput } from '@utils/files/index.js'
-import { printAnswers } from '@utils/printing/index.js'
+import { getInput } from '#utils/files/index.ts'
+import { printAnswers } from '#utils/printing/index.ts'
+import type { RunParams, Solution } from '#utils/dataTypes/index.ts'
 
 interface LineItem {
   total: number
@@ -65,8 +65,14 @@ export const run = async (params: RunParams) => {
 
   printAnswers({
     params,
-    answer1: params.part === 1 || params.part === 'all' ? getTotalCalibrationResult(lines, false) : undefined,
-    answer2: params.part === 2 || params.part === 'all' ? getTotalCalibrationResult(lines, true) : undefined,
+    answer1:
+      params.part === 1 || params.part === 'all'
+        ? getTotalCalibrationResult(lines, false)
+        : undefined,
+    answer2:
+      params.part === 2 || params.part === 'all'
+        ? getTotalCalibrationResult(lines, true)
+        : undefined,
     solution,
   })
 }

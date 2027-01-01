@@ -1,7 +1,6 @@
-import type { Answer, AnswerParams } from '@utils/dataTypes/index.js'
-import { getLastDayNum } from '@utils/files/readWrite.js'
-
 import kleur from 'kleur'
+import { getLastDayNum } from '#utils/files/readWrite.ts'
+import type { Answer, AnswerParams } from '#utils/dataTypes/index.ts'
 
 const checkAnswer = (answer: Answer, solution: Answer): string => {
   return answer === undefined
@@ -13,7 +12,12 @@ const checkAnswer = (answer: Answer, solution: Answer): string => {
         : kleur.red('incorrect')
 }
 
-export const printAnswers = ({ params: { year, day, part }, answer1, answer2, solution }: AnswerParams) => {
+export const printAnswers = ({
+  params: { year, day, part },
+  answer1,
+  answer2,
+  solution,
+}: AnswerParams) => {
   const isLastDay = day === getLastDayNum(year)
 
   const doPart1 = part === 'all' || part === 1
@@ -28,7 +32,11 @@ export const printAnswers = ({ params: { year, day, part }, answer1, answer2, so
   }
 
   if (doPart2) {
-    console.log(kleur.blue(`Year ${year}, Day ${day}, Part 2: ${answer2 ?? ''} (${checkAnswer(answer2, solution.part2)})\n`))
+    console.log(
+      kleur.blue(
+        `Year ${year}, Day ${day}, Part 2: ${answer2 ?? ''} (${checkAnswer(answer2, solution.part2)})\n`,
+      ),
+    )
   }
 }
 

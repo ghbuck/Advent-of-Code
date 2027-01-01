@@ -1,6 +1,6 @@
-import { RunParams, Solution } from '@utils/dataTypes/index.js'
-import { getInput } from '@utils/files/index.js'
-import { printAnswers } from '@utils/printing/index.js'
+import { getInput } from '#utils/files/index.ts'
+import { printAnswers } from '#utils/printing/index.ts'
+import type { RunParams, Solution } from '#utils/dataTypes/index.ts'
 
 interface IterationInfo {
   iterationIndex: number
@@ -112,7 +112,9 @@ export const run = async (params: RunParams) => {
 
   printAnswers({
     params,
-    answer1: calculatedValues.map(({ finalValue }: CodeInfo) => finalValue).reduce((total: number, current: number) => total + current, 0),
+    answer1: calculatedValues
+      .map(({ finalValue }: CodeInfo) => finalValue)
+      .reduce((total: number, current: number) => total + current, 0),
     answer2: maximalBananas,
     solution,
   })

@@ -1,10 +1,12 @@
-import { isRepeatingPattern, isSimpleRepeatingPattern } from '@utils/algorithms/index.js'
-import { RunParams, Solution } from '@utils/dataTypes/index.js'
-import { getInput } from '@utils/files/index.js'
-import { printAnswers } from '@utils/printing/index.js'
+import { isRepeatingPattern, isSimpleRepeatingPattern } from '#utils/algorithms/index.ts'
+import { getInput } from '#utils/files/index.ts'
+import { printAnswers } from '#utils/printing/index.ts'
+import type { RunParams, Solution } from '#utils/dataTypes/index.ts'
 
 const parseInput = (input: string): number[][] => {
-  const baseArray = input.split(/\s*,\s*/).map((line: string) => line.split('-').map((item) => Number(item)))
+  const baseArray = input
+    .split(/\s*,\s*/)
+    .map((line: string) => line.split('-').map((item) => Number(item)))
   return baseArray
 }
 
@@ -38,8 +40,10 @@ export const run = async (params: RunParams) => {
 
   printAnswers({
     params,
-    answer1: params.part === 'all' || params.part === 1 ? collectAndSumInvalidIds(input, 1) : undefined,
-    answer2: params.part === 'all' || params.part === 2 ? collectAndSumInvalidIds(input, 2) : undefined,
+    answer1:
+      params.part === 'all' || params.part === 1 ? collectAndSumInvalidIds(input, 1) : undefined,
+    answer2:
+      params.part === 'all' || params.part === 2 ? collectAndSumInvalidIds(input, 2) : undefined,
     solution,
   })
 }

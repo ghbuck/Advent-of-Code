@@ -1,6 +1,6 @@
-import { RunParams, Solution } from '@utils/dataTypes/index.js'
-import { getInput } from '@utils/files/index.js'
-import { printAnswers } from '@utils/printing/index.js'
+import { getInput } from '#utils/files/index.ts'
+import { printAnswers } from '#utils/printing/index.ts'
+import type { RunParams, Solution } from '#utils/dataTypes/index.ts'
 
 interface NodeInfo {
   name: string
@@ -47,7 +47,15 @@ const parseInput = (input: string): NodeMap => {
   return nodeMap
 }
 
-const traverseNodes = ({ currentNode, endNode, nodeMap, requiredNodes, memo, visited, passedRequired }: TraverseNodeParams): number => {
+const traverseNodes = ({
+  currentNode,
+  endNode,
+  nodeMap,
+  requiredNodes,
+  memo,
+  visited,
+  passedRequired,
+}: TraverseNodeParams): number => {
   if (currentNode === endNode) {
     // Only count if we've passed through all required nodes
     return requiredNodes.every((req) => passedRequired.has(req)) ? 1 : 0
@@ -106,7 +114,12 @@ const traverseNodes = ({ currentNode, endNode, nodeMap, requiredNodes, memo, vis
   return totalPaths
 }
 
-const countAllPaths = (nodeMap: NodeMap, startNode: string, endNode: string, requiredNodes: string[] = []): number => {
+const countAllPaths = (
+  nodeMap: NodeMap,
+  startNode: string,
+  endNode: string,
+  requiredNodes: string[] = [],
+): number => {
   const memo: NodeMemo = new Map<string, Map<string, number>>()
 
   return traverseNodes({

@@ -1,16 +1,20 @@
-import { RunParams } from '@utils/dataTypes/index.js'
-import { getLastDayNum, getLastRequestTimestamp, getSessionId, setLastRequestTimestamp } from '@utils/files/readWrite.js'
-
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import select from '@inquirer/select'
-
 import { cursorBackward, cursorLeft, eraseStartLine } from 'ansi-escapes'
 import kleur from 'kleur'
 import 'mac-ca/register'
-import { existsSync, readFileSync, writeFileSync } from 'node:fs'
-import { resolve } from 'node:path'
+import {
+  getLastDayNum,
+  getLastRequestTimestamp,
+  getSessionId,
+  setLastRequestTimestamp,
+} from '#utils/files/readWrite.ts'
+import type { RunParams } from '#utils/dataTypes/index.ts'
 
 const baseUrl = 'https://adventofcode.com'
-const userAgent = 'github.com/ghbuck/Advent-of-Code ; contact @ https://github.com/ghbuck/Advent-of-Code/issues/new'
+const userAgent =
+  'github.com/ghbuck/Advent-of-Code ; contact @ https://github.com/ghbuck/Advent-of-Code/issues/new'
 const minRequestInterval = 60000
 
 //#region private
@@ -68,7 +72,9 @@ const canMakeRequest = (now: number): boolean => {
 
   if (!canMakeRequest) {
     console.log(
-      kleur.red(`You are making requests too quickly. Please wait ${Math.floor((minRequestInterval - timeDiff) / 1000)}s before trying again.`),
+      kleur.red(
+        `You are making requests too quickly. Please wait ${Math.floor((minRequestInterval - timeDiff) / 1000)}s before trying again.`,
+      ),
     )
     process.exit(1)
   }
@@ -96,7 +102,9 @@ const makeFetchRequest = async (url: string): Promise<string> => {
 }
 
 const getSectionDayNumber = (sectionString: string): number => {
-  return Number(sectionString.substring(sectionString.indexOf('Day ') + 4, sectionString.indexOf(':')))
+  return Number(
+    sectionString.substring(sectionString.indexOf('Day ') + 4, sectionString.indexOf(':')),
+  )
 }
 
 const parseHtmlStringForReadme = (day: number, year: number, htmlString: string) => {
@@ -109,9 +117,13 @@ const parseHtmlStringForReadme = (day: number, year: number, htmlString: string)
   }
 
   const readme = readFileSync(readmePath).toString()
-  const readmeParts = readme.split(/^(?=## )/m).map((mainSection: string) => mainSection.split(/^(?=### )/m))
+  const readmeParts = readme
+    .split(/^(?=## )/m)
+    .map((mainSection: string) => mainSection.split(/^(?=### )/m))
   const solutions = readmeParts[2]
-  const existingDays = solutions.map((section: string) => getSectionDayNumber(section)).filter((day: number) => !isNaN(day))
+  const existingDays = solutions
+    .map((section: string) => getSectionDayNumber(section))
+    .filter((day: number) => !isNaN(day))
 
   const title = htmlString.match(/<h2>--- ?(Day \d+: .+?) ?---<\/h2>/)?.[1]
   if (title !== undefined && !existingDays.includes(day)) {
@@ -196,14 +208,19 @@ export const catchUpReadmeSections = async (year: number): Promise<void> => {
   }
 
   const readme = readFileSync(readmePath).toString()
-  const readmeParts = readme.split(/^(?=## )/m).map((mainSection: string) => mainSection.split(/^(?=### )/m))
+  const readmeParts = readme
+    .split(/^(?=## )/m)
+    .map((mainSection: string) => mainSection.split(/^(?=### )/m))
   const solutions = readmeParts[2]
-  const existingDays = solutions.map((section: string) => Number(section.substring(9, section.indexOf(':')))).filter((day: number) => !isNaN(day))
+  const existingDays = solutions
+    .map((section: string) => Number(section.substring(9, section.indexOf(':'))))
+    .filter((day: number) => !isNaN(day))
 
   const now = new Date()
   const isCurrentEvent = year === now.getFullYear() && now.getMonth() === 11
   const lastDay = getLastDayNum(year)
-  const openDays = year < now.getFullYear() ? lastDay : isCurrentEvent ? Math.min(now.getDate(), lastDay) : 0
+  const openDays =
+    year < now.getFullYear() ? lastDay : isCurrentEvent ? Math.min(now.getDate(), lastDay) : 0
   const dayRange = Array.from({ length: openDays }, (_, index) => index + 1)
 
   for (const day of dayRange) {
@@ -224,7 +241,9 @@ export const catchUpReadmeSections = async (year: number): Promise<void> => {
 
           const runTime = 30000 - (now - start)
           const runTimeLength = `${runTime}`.length
-          process.stdout.write(cursorBackward(timeoutLength) + ' '.repeat(timeoutLength - runTimeLength) + runTime)
+          process.stdout.write(
+            cursorBackward(timeoutLength) + ' '.repeat(timeoutLength - runTimeLength) + runTime,
+          )
         }
         process.stdout.write(eraseStartLine + cursorLeft)
       }

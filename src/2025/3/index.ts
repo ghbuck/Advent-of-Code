@@ -1,9 +1,11 @@
-import { RunParams, Solution } from '@utils/dataTypes/index.js'
-import { getInput } from '@utils/files/index.js'
-import { printAnswers } from '@utils/printing/index.js'
+import { getInput } from '#utils/files/index.ts'
+import { printAnswers } from '#utils/printing/index.ts'
+import type { RunParams, Solution } from '#utils/dataTypes/index.ts'
 
 const parseInput = (input: string): number[][] => {
-  const baseArray = input.split('\n').map((line: string) => line.split('').map((char) => Number(char)))
+  const baseArray = input
+    .split('\n')
+    .map((line: string) => line.split('').map((char) => Number(char)))
   return baseArray
 }
 

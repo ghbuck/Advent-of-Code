@@ -1,6 +1,6 @@
-import { Dimensions, RunParams, Solution } from '@utils/dataTypes/index.js'
-import { getInput } from '@utils/files/index.js'
-import { printAnswers } from '@utils/printing/index.js'
+import { getInput } from '#utils/files/index.ts'
+import { printAnswers } from '#utils/printing/index.ts'
+import type { Dimensions, RunParams, Solution } from '#utils/dataTypes/index.ts'
 
 interface ShapeRotation {
   grid: string[][]
@@ -146,7 +146,10 @@ const parseInput = (input: string): [ShapeInfo[], RegionInfo[]] => {
 
 //======= Core Logic =======//
 
-const initializeShapeInstances = (shapesInfo: ShapeInfo[], shapesToPlace: [number, number][]): ShapeInstance[] => {
+const initializeShapeInstances = (
+  shapesInfo: ShapeInfo[],
+  shapesToPlace: [number, number][],
+): ShapeInstance[] => {
   const instances: ShapeInstance[] = []
 
   for (const [shapeId, count] of shapesToPlace) {
@@ -178,7 +181,11 @@ const initializeShapeInstances = (shapesInfo: ShapeInfo[], shapesToPlace: [numbe
 //======= Space checking =======//
 
 // Fast constraint checking: area remaining vs shapes left
-const hasEnoughSpace = (grid: boolean[][], remainingShapes: number, remainingArea: number): boolean => {
+const hasEnoughSpace = (
+  grid: boolean[][],
+  remainingShapes: number,
+  remainingArea: number,
+): boolean => {
   if (remainingArea <= 0 && remainingShapes > 0) return false
 
   let freeSpace = 0
@@ -192,7 +199,12 @@ const hasEnoughSpace = (grid: boolean[][], remainingShapes: number, remainingAre
 }
 
 // Check if a shape can be placed at a specific position in the grid
-const canPlaceShape = (grid: boolean[][], shapeGrid: string[][], row: number, col: number): boolean => {
+const canPlaceShape = (
+  grid: boolean[][],
+  shapeGrid: string[][],
+  row: number,
+  col: number,
+): boolean => {
   const shapeHeight = shapeGrid.length
   const shapeWidth = shapeGrid[0].length
 
@@ -263,7 +275,13 @@ const backtrackShapePlacement = (
         if (canPlaceShape(regionGrid, rotation.grid, row, col)) {
           placeShape(regionGrid, rotation.grid, row, col)
 
-          if (backtrackShapePlacement(instanceIndex + 1, remainingArea - instance.area, { regionGrid, region, instances })) {
+          if (
+            backtrackShapePlacement(instanceIndex + 1, remainingArea - instance.area, {
+              regionGrid,
+              region,
+              instances,
+            })
+          ) {
             return true
           }
 
@@ -276,7 +294,12 @@ const backtrackShapePlacement = (
   return false
 }
 
-const canFitAllShapes = (shapesInfo: ShapeInfo[], region: RegionInfo, shapesToPlace: [number, number][], totalAreaToPlace: number): boolean => {
+const canFitAllShapes = (
+  shapesInfo: ShapeInfo[],
+  region: RegionInfo,
+  shapesToPlace: [number, number][],
+  totalAreaToPlace: number,
+): boolean => {
   if (shapesToPlace.length === 0) return true
 
   // Initialize empty region grid

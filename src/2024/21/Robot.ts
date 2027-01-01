@@ -1,4 +1,4 @@
-import { Keypad } from './Keypad.js'
+import type { Keypad } from './Keypad.ts'
 
 export class Robot {
   #keypad: Keypad

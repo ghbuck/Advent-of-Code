@@ -1,4 +1,4 @@
-import { Edge, Point, Point3D } from '@utils/dataTypes/index.js'
+import type { Edge, Point, Point3D } from '#utils/dataTypes/index.ts'
 
 export const findFourthPoint = (p1: Point, p2: Point, p3: Point): Point => {
   const midpoint = {
@@ -15,7 +15,10 @@ export const findFourthPoint = (p1: Point, p2: Point, p3: Point): Point => {
 }
 
 // Helper to calculate distance between two points
-export const distanceBetweenPoints = (a: Point & Partial<Point3D>, b: Point & Partial<Point3D>): number => {
+export const distanceBetweenPoints = (
+  a: Point & Partial<Point3D>,
+  b: Point & Partial<Point3D>,
+): number => {
   const dx = a.x - b.x
   const dy = a.y - b.y
   const dz = (a.z ?? 0) - (b.z ?? 0)
@@ -34,7 +37,12 @@ export const getPolygonEdges = (coordinates: Point[]): Edge[] => {
   for (let i = 0; i < coordinates.length; i++) {
     const start = coordinates[i]
     const end = coordinates[i + 1 < coordinates.length ? i + 1 : 0] // Wrap to first point
-    const slope = end.x === start.x ? 'vertical' : end.y === start.y ? 'horizontal' : (end.y - start.y) / (end.x - start.x)
+    const slope =
+      end.x === start.x
+        ? 'vertical'
+        : end.y === start.y
+          ? 'horizontal'
+          : (end.y - start.y) / (end.x - start.x)
 
     edges.push({ start, end, slope })
   }

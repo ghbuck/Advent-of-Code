@@ -1,6 +1,6 @@
-import { RunParams, Solution } from '@utils/dataTypes/index.js'
-import { getInput } from '@utils/files/index.js'
-import { printAnswers } from '@utils/printing/index.js'
+import { getInput } from '#utils/files/index.ts'
+import { printAnswers } from '#utils/printing/index.ts'
+import type { RunParams, Solution } from '#utils/dataTypes/index.ts'
 
 interface IdDataSet {
   ranges: [number, number][]
@@ -81,7 +81,8 @@ export const run = async (params: RunParams) => {
 
   printAnswers({
     params,
-    answer1: params.part === 'all' || params.part === 1 ? getNumFreshIngredients(idDataSet) : undefined,
+    answer1:
+      params.part === 'all' || params.part === 1 ? getNumFreshIngredients(idDataSet) : undefined,
     answer2: params.part === 'all' || params.part === 2 ? getNumFreshIds(idDataSet) : undefined,
     solution,
   })
