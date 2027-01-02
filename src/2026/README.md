@@ -259,3 +259,27 @@ And then I see "triangular numbers". Oof… My last math class was a long time a
 reminds me that I work in data and enterprise technology, not hard maths.
 
 So, I learn just enough of the equations to figure it out. Solves both parts in under 1ms. Nice!
+
+### [Day 9: Peaceful Parlor](https://adventofcode.com/2026/day/9)
+
+It's always a good AoC day when I get to reuse code. And even make our `Grid` class better.
+
+That being said, depending on the time of day I come to a problem, backtracking makes my brain hurt.
+
+#### $\textsf{\color{red}{Part 1:}}$
+
+This part held most of the set up: the grid, the neighbor matching logic, the time calculation.
+It wasn't too hard, but I was tired when I started and stared at the screen doing not much for quite
+a while…
+
+#### $\textsf{\color{green}{Part 2:}}$
+
+TIL about [Hamiltonian Paths](https://en.wikipedia.org/wiki/Hamiltonian_path). At first it seemed like
+I might be able to leverage my [8/2025 solution](../2025/README.md#day-8-playground), but its single
+circuit logic was different enough (more than two connections per node) that it didn't work. However,
+the connectivity check was useful, so over it came.
+
+So, I refactored `repairTraces()` to work off a queue pop/push system. This allowed for me to use a
+recursive `repairSingleLoop()` to try and build the single, connected trace. The important thing here
+was to make sure that if we found ourselves built into a bad path that we reset the changed nodes back
+to `DAMAGED` before backing out and trying again.
